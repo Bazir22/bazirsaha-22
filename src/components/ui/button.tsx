@@ -19,6 +19,7 @@ const buttonVariants = cva(
         hero: "bg-lime-gradient text-primary-foreground font-bold shadow-glow hover:brightness-105 active:scale-[0.98] transition-all",
         teamBlue: "bg-team-blue text-team-blue-foreground font-semibold shadow-sm hover:bg-team-blue/90",
         teamRed: "bg-team-red text-team-red-foreground font-semibold shadow-sm hover:bg-team-red/90",
+        whatsapp: "bg-whatsapp text-whatsapp-foreground font-bold shadow-sm hover:brightness-105 active:scale-[0.98]",
         glass: "border border-border bg-card/60 text-foreground backdrop-blur-md hover:bg-card/80",
       },
       size: {

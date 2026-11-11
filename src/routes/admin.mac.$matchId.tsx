@@ -1,13 +1,19 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Armchair, ArrowLeft, ChevronDown, ExternalLink, Loader2, Lock, MoreVertical, Pencil, Unlock, UserPlus } from "lucide-react";
+import { Armchair, ArrowLeft, ChevronDown, ExternalLink, Loader2, Lock, MoreVertical, Pencil, Scale, Unlock, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { matchQuery } from "@/lib/queries";
+import { leaderboardsQuery, matchQuery } from "@/lib/queries";
 import { useLiveMatch } from "@/hooks/use-live";
-import { adminAddPlayer, adminMoveSignup, adminRemoveSignup, updateMatch } from "@/lib/admin.functions";
-import { buildLineup, normalizeName, TEAM_SHORT, type Signup, type Team } from "@/lib/lineup";
+import { adminAddPlayer, adminMoveSignup, adminRemoveSignup, adminSetGoals, adminSetPosition, adminSetTeams, updateMatch } from "@/lib/admin.functions";
+import { buildLineup, normalizeName, POSITION_LABEL, POSITION_SHORT, POSITIONS, TEAM_SHORT, type Position, type Signup, type Team } from "@/lib/lineup";
+import { fairSplit } from "@/lib/stats";
+import { buildWhatsAppText } from "@/lib/whatsapp";
+import { ScoreEditor } from "@/components/halisaha/admin/ScoreEditor";
+import { GoalsEditor } from "@/components/halisaha/admin/GoalsEditor";
+import { PaymentsPanel } from "@/components/halisaha/admin/PaymentsPanel";
+import { WhatsAppShare } from "@/components/halisaha/WhatsAppShare";
 import { formatMatchDate, formatTime, initials } from "@/lib/format";
 import { AdminGate, useAdmin } from "@/components/halisaha/AdminGate";
 import { MatchForm } from "@/components/halisaha/MatchForm";
@@ -19,17 +25,29 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/admin/mac/$matchId")({
   head: () => ({
     meta: [
-      { title: "Kadro Yönetimi — HalıSaha" },
+      { title: "Kadro Yönetimi — BazırSaha" },
       { name: "description", content: "Maç bilgilerini ve kadroyu düzenle." },
-      { property: "og:title", content: "Kadro Yönetimi — HalıSaha" },
+      { property: "og:title", content: "Kadro Yönetimi — BazırSaha" },
       { property: "og:description", content: "Maç bilgilerini ve kadroyu düzenle." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -48,7 +66,8 @@ function ManageMatch() {
   const { matchId } = Route.useParams();
   const { pin, handleError } = useAdmin();
   const { data } = useSuspenseQuery(matchQuery(matchId));
-  const { match, signups } = data;
+  const { match, signups, goals, ratings } = data;
+  const { data: boards } = useQuery(leaderboardsQuery());
   useLiveMatch(matchId);
   const qc = useQueryClient();
   const lineup = useMemo(() => buildLineup(signups, match.capacity), [signups, match.capacity]);
@@ -57,6 +76,44 @@ function ManageMatch() {
   const add = useServerFn(adminAddPlayer);
   const move = useServerFn(adminMoveSignup);
   const remove = useServerFn(adminRemoveSignup);
+  const setGoals = useServerFn(adminSetGoals);
+  const setPosition = useServerFn(adminSetPosition);
+  const setTeams = useServerFn(adminSetTeams);
+  const [splitting, setSplitting] = useState(false);
+  const [newPosition, setNewPosition] = useState<Position | null>(null);
+
+  const ratingOf = (name: string) =>
+    boards?.ratings.find((r) => r.player_name.toLocaleLowerCase("tr-TR") === name.toLocaleLowerCase("tr-TR"))?.avg_score ?? 6;
+  const mainPlayers = [...lineup.blue, ...lineup.red];
+  const goalsByTeam = goals.reduce(
+    (acc, g) => {
+      const t = signups.find((s) => s.player_name.toLocaleLowerCase("tr-TR") === g.player_name.toLocaleLowerCase("tr-TR"))?.team;
+      if (t === "blue" || t === "red") acc[t] += g.goals;
+      return acc;
+    },
+    { blue: 0, red: 0 },
+  );
+
+  const fairDistribute = async () => {
+    const split = fairSplit(
+      mainPlayers.map((s) => ({ id: s.id, name: s.player_name, position: s.position, rating: ratingOf(s.player_name) })),
+    );
+    const assignments = Object.entries(split).map(([id, team]) => ({ id, team }));
+    const avg = (t: Team) => {
+      const list = mainPlayers.filter((s) => split[s.id] === t);
+      return list.length ? list.reduce((sum, s) => sum + ratingOf(s.player_name), 0) / list.length : 0;
+    };
+    setSplitting(true);
+    try {
+      await setTeams({ data: { pin, matchId, assignments } });
+      toast.success(`Takımlar dağıtıldı · Mavi ort. ${avg("blue").toFixed(1)} · Kırmızı ort. ${avg("red").toFixed(1)}`);
+      refresh();
+    } catch (e) {
+      handleError(e);
+    } finally {
+      setSplitting(false);
+    }
+  };
 
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -95,6 +152,18 @@ function ManageMatch() {
               {TEAM_SHORT[t]} takıma al
             </DropdownMenuItem>
           ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-xs text-muted-foreground">Mevki</DropdownMenuLabel>
+        {POSITIONS.map((p) => (
+          <DropdownMenuItem
+            key={p}
+            onClick={() => act(() => setPosition({ data: { pin, signupId: s.id, position: p } }), `${s.player_name}: ${POSITION_LABEL[p]}`)}
+          >
+            <span className={cn("w-6 text-xs font-bold", s.position === p ? "text-primary" : "text-muted-foreground")}>{POSITION_SHORT[p]}</span>
+            {POSITION_LABEL[p]}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
         {!s.is_substitute && (
           <DropdownMenuItem onClick={() => act(() => move({ data: { pin, signupId: s.id, target: "bench" } }), `${s.player_name} yedeğe alındı`)}>
             <Armchair /> Yedeğe al (sıranın sonuna)
@@ -125,6 +194,11 @@ function ManageMatch() {
         {initials(s.player_name)}
       </span>
       <span className="flex-1 truncate text-sm font-semibold">{s.player_name}</span>
+      {s.position ? (
+        <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-primary">{POSITION_SHORT[s.position]}</span>
+      ) : (
+        <span className="rounded-full border border-dashed border-border px-2 py-0.5 text-[10px] font-bold text-muted-foreground">?</span>
+      )}
       {playerActions(s)}
     </li>
   );
@@ -233,6 +307,38 @@ function ManageMatch() {
 
       <CapacityMeter lineup={lineup} compact />
 
+      <WhatsAppShare
+        getText={() =>
+          buildWhatsAppText({ match, lineup, goals, ratings, url: `${window.location.origin}/mac/${matchId}` })
+        }
+      />
+
+      <ScoreEditor
+        blue={match.blue_score}
+        red={match.red_score}
+        fromGoals={goalsByTeam}
+        onSave={async (b, r) => {
+          await act(
+            () => update({ data: { pin, id: matchId, patch: { blue_score: b, red_score: r } } }),
+            b === null ? "Skor sıfırlandı" : `Skor kaydedildi: ${b} - ${r}`,
+          );
+        }}
+      />
+
+      <GoalsEditor
+        players={[...mainPlayers, ...lineup.bench]}
+        goals={goals}
+        onSet={async (name, n) => {
+          try {
+            await setGoals({ data: { pin, matchId, name, goals: n } });
+            refresh();
+            qc.invalidateQueries({ queryKey: ["leaderboards"] });
+          } catch (e) {
+            handleError(e);
+          }
+        }}
+      />
+
       <section className="rounded-3xl border border-border bg-card p-4">
         <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold uppercase">
           <UserPlus className="size-4 text-primary" /> Oyuncu ekle
@@ -244,12 +350,28 @@ function ManageMatch() {
             const clean = normalizeName(name);
             if (clean.length < 2) return;
             setAdding(true);
-            await act(() => add({ data: { pin, matchId, name: clean, team } }), `${clean} eklendi`);
+            await act(() => add({ data: { pin, matchId, name: clean, team, position: newPosition } }), `${clean} eklendi`);
             setName("");
+            setNewPosition(null);
             setAdding(false);
           }}
         >
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ad Soyad" maxLength={40} className="h-11 rounded-2xl" />
+          <div className="grid grid-cols-4 gap-1.5">
+            {POSITIONS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setNewPosition((cur) => (cur === p ? null : p))}
+                className={cn(
+                  "rounded-xl border px-1 py-2 text-xs font-bold",
+                  newPosition === p ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground",
+                )}
+              >
+                {POSITION_LABEL[p]}
+              </button>
+            ))}
+          </div>
           <div className="flex gap-2">
             {(["blue", "red"] as const).map((t) => (
               <Button
@@ -270,11 +392,44 @@ function ManageMatch() {
         </form>
       </section>
 
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-primary/25 bg-card-gradient p-4">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase">
+            <Scale className="size-4 text-primary" /> Adil Takım Dağıt
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Mevkilere göre eşit böler, puan ortalamalarını dengeler. Mevkisi girilmemiş: {mainPlayers.filter((s) => !s.position).length}
+          </p>
+        </div>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="hero" disabled={splitting || mainPlayers.length < 2}>
+              {splitting ? <Loader2 className="animate-spin" /> : <Scale />} Adil Takım Dağıt
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Takımlar yeniden dağıtılsın mı?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Asıl kadrodaki {mainPlayers.length} oyuncu mevkilerine ve puan ortalamalarına göre Mavi ve Kırmızı takıma yeniden
+                bölünecek. Yedekler değişmez.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+              <AlertDialogAction onClick={fairDistribute}>Dağıt</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </section>
+
       <div className="grid gap-4 sm:grid-cols-2">
         {renderGroup("Mavi Takım", lineup.blue, "blue", lineup.perTeam)}
         {renderGroup("Kırmızı Takım", lineup.red, "red", lineup.perTeam)}
       </div>
       {renderGroup("Yedekler", lineup.bench, "bench")}
+
+      <PaymentsPanel pin={pin} matchId={matchId} players={[...mainPlayers, ...lineup.bench]} onError={handleError} />
     </main>
   );
 }

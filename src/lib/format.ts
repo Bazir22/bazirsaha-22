@@ -17,9 +17,9 @@ export function formatTime(time: string) {
   return time.slice(0, 5);
 }
 
-/** Match start as a Date in the user's local time. */
+/** Match start as an absolute Date (Türkiye is fixed at UTC+3). */
 export function matchStart(date: string, time: string) {
-  return new Date(`${date}T${formatTime(time)}:00`);
+  return new Date(`${date}T${formatTime(time)}:00+03:00`);
 }
 
 export function initials(name: string) {

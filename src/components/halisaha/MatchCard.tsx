@@ -43,6 +43,13 @@ export function MatchCard({ match, past = false }: { match: MatchSummary; past?:
           {match.bench_count > 0 && <span className="text-xs text-warning">+{match.bench_count}</span>}
         </div>
       </div>
+      {match.blue_score !== null && match.red_score !== null && (
+        <span className="shrink-0 rounded-xl bg-scoreboard px-2.5 py-1.5 font-digital text-sm font-black tabular">
+          <span className="text-team-blue">{match.blue_score}</span>
+          <span className="text-muted-foreground">-</span>
+          <span className="text-team-red">{match.red_score}</span>
+        </span>
+      )}
       <ChevronRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
     </Link>
   );

@@ -1,8 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { CalendarDays, Clock, History, Lock, MapPin, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, History, Lock, MapPin, Trophy, Users } from "lucide-react";
 import heroImg from "@/assets/pitch-night.jpg";
-import { matchesQuery } from "@/lib/queries";
+import { leaderboardsQuery, matchesQuery, matchQuery } from "@/lib/queries";
+import { LiveCountdown } from "@/components/halisaha/LiveCountdown";
+import { Scoreboard } from "@/components/halisaha/Scoreboard";
+import { ManOfTheMatchCard } from "@/components/halisaha/RatingResults";
+import { manOfTheMatch, topScorers } from "@/lib/stats";
+import { formatShortDate } from "@/lib/format";
 import { useLiveMatches } from "@/hooks/use-live";
 import { MatchCard } from "@/components/halisaha/MatchCard";
 import { Button } from "@/components/ui/button";
@@ -13,15 +18,22 @@ import type { MatchSummary } from "@/lib/matches.functions";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HalıSaha — Maçlar ve Kadrolar" },
-      { name: "description", content: "Yaklaşan halı saha maçları, boş yerler ve kadrolar. Adını yaz, takımını seç, sahaya çık." },
-      { property: "og:title", content: "HalıSaha — Maçlar ve Kadrolar" },
-      { property: "og:description", content: "Yaklaşan halı saha maçları, boş yerler ve kadrolar. Adını yaz, takımını seç, sahaya çık." },
+      { title: "BazırSaha — Maçlar, Skorlar ve Kadrolar" },
+      { name: "description", content: "Sıradaki halı saha maçı, canlı geri sayım, son maçın skoru ve maçın adamı. Üyeliksiz kadroya yazıl." },
+      { property: "og:title", content: "BazırSaha — Maçlar, Skorlar ve Kadrolar" },
+      { property: "og:description", content: "Sıradaki halı saha maçı, canlı geri sayım, son maçın skoru ve maçın adamı. Üyeliksiz kadroya yazıl." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(matchesQuery()),
+  loader: async ({ context }) => {
+    const [matches] = await Promise.all([
+      context.queryClient.ensureQueryData(matchesQuery()),
+      context.queryClient.ensureQueryData(leaderboardsQuery()),
+    ]);
+    const last = lastPlayed(matches);
+    if (last) await context.queryClient.ensureQueryData(matchQuery(last.id));
+  },
   component: Index,
 });
 
@@ -29,9 +41,18 @@ function byStart(a: MatchSummary, b: MatchSummary) {
   return (a.match_date + a.match_time).localeCompare(b.match_date + b.match_time);
 }
 
+function lastPlayed(matches: MatchSummary[]) {
+  return [...matches]
+    .filter((m) => m.blue_score !== null && m.red_score !== null)
+    .sort((a, b) => byStart(b, a))[0];
+}
+
 function Index() {
   const { data: matches } = useSuspenseQuery(matchesQuery());
+  const { data: boards } = useSuspenseQuery(leaderboardsQuery());
   useLiveMatches();
+  const last = lastPlayed(matches);
+  const scorers = topScorers(boards.goals).slice(0, 3);
 
   const today = todayIstanbul();
   const upcoming = matches.filter((m) => m.match_date >= today).sort(byStart);
@@ -60,7 +81,7 @@ function Index() {
             <span className="text-primary">sahaya çık.</span>
           </h1>
           <p className="mt-4 max-w-md text-base text-muted-foreground">
-            Üyelik yok, şifre yok. Adını yaz, takımını seç — kontenjan dolarsa yedek kulübesine otomatik geçersin.
+            Üyelik yok, şifre yok. Adını yaz, takımını seç; maç bitince skoru gör, arkadaşlarını puanla, gollerini izle.
           </p>
         </div>
       </section>
@@ -74,6 +95,30 @@ function Index() {
             <p className="mt-3 font-display text-xl font-bold uppercase">Henüz planlanmış maç yok</p>
             <p className="mt-1 text-sm text-muted-foreground">Yönetici yeni bir maç oluşturduğunda burada görünecek.</p>
           </div>
+        )}
+
+        {last && <LastMatch match={last} />}
+
+        {scorers.length > 0 && (
+          <section className="rounded-3xl border border-border bg-card p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-display text-xl font-bold uppercase tracking-wide">
+                <Trophy className="size-5 text-gold" /> Gol Krallığı
+              </h2>
+              <Link to="/gol-kralligi" className="flex items-center gap-1 text-xs font-semibold text-primary">
+                Tümü <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+            <ol className="grid grid-cols-3 gap-2">
+              {scorers.map((s, i) => (
+                <li key={s.player_name} className="rounded-2xl bg-secondary p-3 text-center">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{i + 1}.</span>
+                  <p className="font-digital text-3xl font-black text-primary tabular">{s.goals}</p>
+                  <p className="truncate text-xs font-semibold">{s.player_name}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
         )}
 
         {rest.length > 0 && (
@@ -134,6 +179,8 @@ function FeaturedMatch({ match }: { match: MatchSummary }) {
           </span>
         </div>
 
+        <LiveCountdown date={match.match_date} time={match.match_time} className="mt-4" />
+
         <div className="mt-5 flex items-end justify-between">
           <p className="font-display text-5xl font-extrabold leading-none tabular">
             <span className="text-primary">{match.main_count}</span>
@@ -155,6 +202,25 @@ function FeaturedMatch({ match }: { match: MatchSummary }) {
           </Link>
         </Button>
       </div>
+    </section>
+  );
+}
+
+function LastMatch({ match }: { match: MatchSummary }) {
+  const { data } = useSuspenseQuery(matchQuery(match.id));
+  const motm = manOfTheMatch(data.ratings);
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Son maç</h2>
+        <Link to="/mac/$matchId" params={{ matchId: match.id }} className="flex items-center gap-1 text-xs font-semibold text-primary">
+          Detaylar <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
+      <Link to="/mac/$matchId" params={{ matchId: match.id }} className="block transition-transform active:scale-[0.99]">
+        <Scoreboard blue={match.blue_score} red={match.red_score} caption={`${formatShortDate(match.match_date)} · ${match.title}`} />
+      </Link>
+      {motm && <ManOfTheMatchCard row={motm} label="Haftanın Maçın Adamı" />}
     </section>
   );
 }

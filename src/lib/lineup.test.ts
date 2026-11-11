@@ -9,6 +9,7 @@ function s(team: Team | null, sub = false): Signup {
     match_id: "m",
     player_name: `Oyuncu ${n}`,
     team,
+    position: null,
     is_substitute: sub,
     created_at: `2026-11-11T10:00:${String(n).padStart(2, "0")}Z`,
   };

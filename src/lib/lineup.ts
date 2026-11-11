@@ -2,12 +2,28 @@
 // (see the join/rebalance functions); keep both in sync.
 
 export type Team = "blue" | "red";
+export type Position = "GK" | "DEF" | "MID" | "FWD";
+
+export const POSITIONS: Position[] = ["GK", "DEF", "MID", "FWD"];
+export const POSITION_LABEL: Record<Position, string> = {
+  GK: "Kaleci",
+  DEF: "Defans",
+  MID: "Orta Saha",
+  FWD: "Forvet",
+};
+export const POSITION_SHORT: Record<Position, string> = {
+  GK: "KL",
+  DEF: "DF",
+  MID: "OS",
+  FWD: "FV",
+};
 
 export interface Signup {
   id: string;
   match_id: string;
   player_name: string;
   team: Team | null;
+  position: Position | null;
   is_substitute: boolean;
   created_at: string;
 }
@@ -22,6 +38,8 @@ export interface Match {
   capacity: number;
   is_open: boolean;
   notes: string | null;
+  blue_score: number | null;
+  red_score: number | null;
   created_at: string;
 }
 

@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import type { Signup, Team } from "@/lib/lineup";
+import { POSITION_SHORT, type Signup, type Team } from "@/lib/lineup";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +34,11 @@ export function PlayerSlot({
           )}
         >
           {initials(signup.player_name)}
+          {signup.position && (
+            <span className="absolute -left-1 -top-1 rounded-full bg-background px-1 text-[9px] font-bold leading-4 text-primary">
+              {POSITION_SHORT[signup.position]}
+            </span>
+          )}
           <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-background text-[10px] font-bold text-foreground">
             {index + 1}
           </span>

@@ -13,6 +13,7 @@
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Saira Condensed", "Manrope", ui-sans-serif, sans-serif;
+  --font-digital: "Orbitron", "Saira Condensed", ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -65,6 +66,13 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-scoreboard: var(--scoreboard);
+  --color-scoreboard-frame: var(--scoreboard-frame);
+  --color-scoreboard-digit: var(--scoreboard-digit);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
 }
 
 :root {
@@ -99,6 +107,14 @@
   --success: oklch(0.8 0.18 150);
   --warning: oklch(0.83 0.16 80);
   --warning-foreground: oklch(0.22 0.05 80);
+  --scoreboard: oklch(0.11 0.012 160);
+  --scoreboard-frame: oklch(0.3 0.04 155);
+  --scoreboard-digit: oklch(0.92 0.2 125);
+  --scoreboard-glow: oklch(0.89 0.2 128 / 55%);
+  --whatsapp: oklch(0.72 0.17 150);
+  --whatsapp-foreground: oklch(0.16 0.04 155);
+  --gold: oklch(0.84 0.15 85);
+  --gold-foreground: oklch(0.22 0.05 80);
 
   --gradient-hero: linear-gradient(
     180deg,
@@ -159,6 +175,28 @@
     var(--pitch) 0 44px,
     var(--pitch-stripe) 44px 88px
   );
+}
+
+@utility font-digital {
+  font-family: var(--font-digital);
+  letter-spacing: 0.04em;
+}
+
+@utility scoreboard-panel {
+  background-color: var(--scoreboard);
+  background-image: linear-gradient(180deg, oklch(0.16 0.02 160), var(--scoreboard));
+}
+
+@utility scoreboard-dots {
+  background-image: radial-gradient(oklch(1 0 0 / 7%) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @utility tabular {

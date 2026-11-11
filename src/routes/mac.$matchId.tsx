@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, Clock, Lock, MapPin, Share2, StickyNote, UserPlus } from "lucide-react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowLeft, CalendarDays, Clapperboard, Clock, Lock, MapPin, Plus, Share2, Star, StickyNote, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { matchQuery } from "@/lib/queries";
+import { matchesQuery, matchQuery } from "@/lib/queries";
 import { useLiveMatch } from "@/hooks/use-live";
 import { useDevice } from "@/hooks/use-device";
 import { buildLineup, type Team } from "@/lib/lineup";
@@ -14,14 +14,24 @@ import { BenchList } from "@/components/halisaha/BenchList";
 import { JoinDrawer } from "@/components/halisaha/JoinDrawer";
 import { MyEntries } from "@/components/halisaha/MyEntries";
 import { Button } from "@/components/ui/button";
+import { LiveCountdown } from "@/components/halisaha/LiveCountdown";
+import { Scoreboard } from "@/components/halisaha/Scoreboard";
+import { GoalsList } from "@/components/halisaha/GoalsList";
+import { WhatsAppShare } from "@/components/halisaha/WhatsAppShare";
+import { RatingSheet } from "@/components/halisaha/RatingSheet";
+import { RatingResults } from "@/components/halisaha/RatingResults";
+import { MediaCard } from "@/components/halisaha/MediaCard";
+import { AddMediaSheet } from "@/components/halisaha/AddMediaSheet";
+import { useNow } from "@/hooks/use-now";
+import { buildWhatsAppText } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/mac/$matchId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(matchQuery(params.matchId)),
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Maç bulunamadı — HalıSaha" }, { name: "robots", content: "noindex" }] };
+    if (!loaderData) return { meta: [{ title: "Maç bulunamadı — BazırSaha" }, { name: "robots", content: "noindex" }] };
     const m = loaderData.match;
     const filled = loaderData.signups.filter((s) => !s.is_substitute).length;
-    const title = `${m.title} · ${formatMatchDate(m.match_date)} ${formatTime(m.match_time)} — HalıSaha`;
+    const title = `${m.title} · ${formatMatchDate(m.match_date)} ${formatTime(m.match_time)} — BazırSaha`;
     const desc = `${m.field_name} · ${filled}/${m.capacity} dolu. Adını yaz, takımını seç, kadroya gir.`;
     return {
       meta: [
@@ -46,38 +56,27 @@ export const Route = createFileRoute("/mac/$matchId")({
   component: MatchPage,
 });
 
-function Countdown({ date, time }: { date: string; time: string }) {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(t);
-  }, []);
-  if (now === null) return null;
-  const diff = matchStart(date, time).getTime() - now;
-  if (diff < -2 * 3600_000) return <span className="text-muted-foreground">Maç oynandı</span>;
-  if (diff < 0) return <span className="text-primary">Maç başladı</span>;
-  const d = Math.floor(diff / 86_400_000);
-  const h = Math.floor((diff % 86_400_000) / 3600_000);
-  const m = Math.floor((diff % 3600_000) / 60_000);
-  return (
-    <span className="text-primary">
-      {d > 0 ? `${d} gün ` : ""}
-      {h > 0 ? `${h} sa ` : ""}
-      {d === 0 ? `${m} dk` : ""} kaldı
-    </span>
-  );
-}
-
 function MatchPage() {
   const { matchId } = Route.useParams();
   const { data } = useSuspenseQuery(matchQuery(matchId));
-  const { match, signups } = data;
+  const { match, signups, goals, ratings, voters, media } = data;
   useLiveMatch(matchId);
   const { mine: mineList, lastName } = useDevice();
   const mine = useMemo(() => new Set(mineList), [mineList]);
   const lineup = useMemo(() => buildLineup(signups, match.capacity), [signups, match.capacity]);
   const myEntries = signups.filter((s) => mine.has(s.id));
+
+  const now = useNow();
+  const started = now !== null && now >= matchStart(match.match_date, match.match_time).getTime();
+  const hasScore = match.blue_score !== null && match.red_score !== null;
+  const [rateOpen, setRateOpen] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const { data: allMatches = [] } = useQuery({ ...matchesQuery(), enabled: mediaOpen });
+  const mainPlayers = [...lineup.blue, ...lineup.red];
+  const suggestedRater =
+    signups.find((s) => mine.has(s.id) && !s.is_substitute)?.player_name ?? lastName;
+  const whatsappText = () =>
+    buildWhatsAppText({ match, lineup, goals, ratings, url: window.location.href });
 
   const [open, setOpen] = useState(false);
   const [team, setTeam] = useState<Team | null>(null);
@@ -128,9 +127,6 @@ function MatchPage() {
               <Lock className="size-3" /> Kayıtlar kapalı
             </span>
           )}
-          <span className="text-xs font-semibold">
-            <Countdown date={match.match_date} time={match.match_time} />
-          </span>
         </div>
         <h1 className="mt-2 font-display text-4xl font-extrabold uppercase leading-none sm:text-5xl">{match.title}</h1>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
@@ -152,12 +148,57 @@ function MatchPage() {
         )}
       </header>
 
+      {hasScore || started ? (
+        <Scoreboard blue={match.blue_score} red={match.red_score} />
+      ) : (
+        <LiveCountdown date={match.match_date} time={match.match_time} />
+      )}
+      <GoalsList goals={goals} signups={signups} />
+
+      <WhatsAppShare getText={whatsappText} />
+
       <CapacityMeter lineup={lineup} />
       <MyEntries entries={myEntries} matchId={matchId} />
       <PitchView lineup={lineup} mine={mine} onJoin={openJoin} canJoin={match.is_open} />
       <BenchList bench={lineup.bench} mine={mine} />
 
-      {match.is_open && (
+      {started && mainPlayers.length > 1 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase">
+              <Star className="size-5 fill-gold text-gold" /> Oyuncu Puanları
+            </h2>
+            <Button variant="hero" size="sm" onClick={() => setRateOpen(true)}>
+              <Star /> Puan ver
+            </Button>
+          </div>
+          <RatingResults ratings={ratings} voterCount={voters.length} playerCount={mainPlayers.length} />
+        </section>
+      )}
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase">
+            <Clapperboard className="size-5 text-primary" /> Medya / Goller
+          </h2>
+          <Button variant="glass" size="sm" onClick={() => setMediaOpen(true)}>
+            <Plus /> Video ekle
+          </Button>
+        </div>
+        {media.length === 0 ? (
+          <p className="rounded-3xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+            Bu maçtan henüz video yok. Güzel bir golü ilk sen paylaş!
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {media.map((m) => (
+              <MediaCard key={m.id} item={m} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {match.is_open && !started && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/85 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
           <div className="mx-auto max-w-3xl">
             <Button variant="hero" size="xl" className="w-full" onClick={() => openJoin(null)}>
@@ -167,6 +208,16 @@ function MatchPage() {
           </div>
         </div>
       )}
+
+      <RatingSheet
+        open={rateOpen}
+        onOpenChange={setRateOpen}
+        matchId={matchId}
+        players={mainPlayers}
+        voters={voters}
+        suggestedName={suggestedRater}
+      />
+      <AddMediaSheet open={mediaOpen} onOpenChange={setMediaOpen} matches={allMatches} defaultMatchId={matchId} />
 
       <JoinDrawer
         open={open}

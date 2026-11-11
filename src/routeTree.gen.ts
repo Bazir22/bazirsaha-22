@@ -10,6 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GolKralligiRouteImport } from './routes/gol-kralligi'
+import { Route as MedyaRouteImport } from './routes/medya'
+import { Route as PuanlarRouteImport } from './routes/puanlar'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as MacMatchIdRouteImport } from './routes/mac.$matchId'
 import { Route as AdminMacMatchIdRouteImport } from './routes/admin.mac.$matchId'
@@ -17,6 +20,21 @@ import { Route as AdminMacMatchIdRouteImport } from './routes/admin.mac.$matchId
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GolKralligiRoute = GolKralligiRouteImport.update({
+  id: '/gol-kralligi',
+  path: '/gol-kralligi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedyaRoute = MedyaRouteImport.update({
+  id: '/medya',
+  path: '/medya',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PuanlarRoute = PuanlarRouteImport.update({
+  id: '/puanlar',
+  path: '/puanlar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -37,12 +55,18 @@ const AdminMacMatchIdRoute = AdminMacMatchIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/gol-kralligi': typeof GolKralligiRoute
+  '/medya': typeof MedyaRoute
+  '/puanlar': typeof PuanlarRoute
   '/mac/$matchId': typeof MacMatchIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/gol-kralligi': typeof GolKralligiRoute
+  '/medya': typeof MedyaRoute
+  '/puanlar': typeof PuanlarRoute
   '/mac/$matchId': typeof MacMatchIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
@@ -50,20 +74,48 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/gol-kralligi': typeof GolKralligiRoute
+  '/medya': typeof MedyaRoute
+  '/puanlar': typeof PuanlarRoute
   '/mac/$matchId': typeof MacMatchIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mac/$matchId' | '/admin/' | '/admin/mac/$matchId'
+  fullPaths:
+    | '/'
+    | '/gol-kralligi'
+    | '/medya'
+    | '/puanlar'
+    | '/mac/$matchId'
+    | '/admin/'
+    | '/admin/mac/$matchId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mac/$matchId' | '/admin' | '/admin/mac/$matchId'
-  id: '__root__' | '/' | '/mac/$matchId' | '/admin/' | '/admin/mac/$matchId'
+  to:
+    | '/'
+    | '/gol-kralligi'
+    | '/medya'
+    | '/puanlar'
+    | '/mac/$matchId'
+    | '/admin'
+    | '/admin/mac/$matchId'
+  id:
+    | '__root__'
+    | '/'
+    | '/gol-kralligi'
+    | '/medya'
+    | '/puanlar'
+    | '/mac/$matchId'
+    | '/admin/'
+    | '/admin/mac/$matchId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GolKralligiRoute: typeof GolKralligiRoute
+  MedyaRoute: typeof MedyaRoute
+  PuanlarRoute: typeof PuanlarRoute
   MacMatchIdRoute: typeof MacMatchIdRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminMacMatchIdRoute: typeof AdminMacMatchIdRoute
@@ -76,6 +128,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gol-kralligi': {
+      id: '/gol-kralligi'
+      path: '/gol-kralligi'
+      fullPath: '/gol-kralligi'
+      preLoaderRoute: typeof GolKralligiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medya': {
+      id: '/medya'
+      path: '/medya'
+      fullPath: '/medya'
+      preLoaderRoute: typeof MedyaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/puanlar': {
+      id: '/puanlar'
+      path: '/puanlar'
+      fullPath: '/puanlar'
+      preLoaderRoute: typeof PuanlarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -104,6 +177,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GolKralligiRoute: GolKralligiRoute,
+  MedyaRoute: MedyaRoute,
+  PuanlarRoute: PuanlarRoute,
   MacMatchIdRoute: MacMatchIdRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminMacMatchIdRoute: AdminMacMatchIdRoute,

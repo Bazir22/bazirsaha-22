@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { Position } from "@/lib/lineup";
 
 // Admin actions are guarded by a shared PIN kept in the ADMIN_PIN secret.
 // Every call re-checks it on the server; the browser only remembers what the admin typed.
@@ -34,6 +35,8 @@ const matchFields = z.object({
   capacity: z.number().int().min(2).max(40).refine((n) => n % 2 === 0, "Kapasite çift sayı olmalı"),
   notes: z.string().trim().max(300).nullable(),
 });
+const score = z.number().int().min(0).max(99).nullable();
+const position = z.enum(["GK", "DEF", "MID", "FWD"]).nullable();
 
 export const verifyAdminPin = createServerFn({ method: "POST" })
   .inputValidator((i: { pin: string }) => z.object({ pin }).parse(i))
@@ -55,9 +58,15 @@ export const createMatch = createServerFn({ method: "POST" })
   });
 
 export const updateMatch = createServerFn({ method: "POST" })
-  .inputValidator((i: { pin: string; id: string; patch: Partial<z.infer<typeof matchFields>> & { is_open?: boolean } }) =>
+  .inputValidator((i: { pin: string; id: string; patch: Partial<z.infer<typeof matchFields>> & { is_open?: boolean; blue_score?: number | null; red_score?: number | null } }) =>
     z
-      .object({ pin, id: uuid, patch: matchFields.partial().extend({ is_open: z.boolean().optional() }) })
+      .object({
+        pin,
+        id: uuid,
+        patch: matchFields
+          .partial()
+          .extend({ is_open: z.boolean().optional(), blue_score: score.optional(), red_score: score.optional() }),
+      })
       .parse(i),
   )
   .handler(async ({ data }) => {
@@ -86,8 +95,10 @@ export const deleteMatch = createServerFn({ method: "POST" })
   });
 
 export const adminAddPlayer = createServerFn({ method: "POST" })
-  .inputValidator((i: { pin: string; matchId: string; name: string; team: "blue" | "red" }) =>
-    z.object({ pin, matchId: uuid, name: z.string().min(2).max(40), team: z.enum(["blue", "red"]) }).parse(i),
+  .inputValidator((i: { pin: string; matchId: string; name: string; team: "blue" | "red"; position: Position | null }) =>
+    z
+      .object({ pin, matchId: uuid, name: z.string().min(2).max(40), team: z.enum(["blue", "red"]), position })
+      .parse(i),
   )
   .handler(async ({ data }) => {
     assertPin(data.pin, process.env["ADMIN_PIN"]);
@@ -96,6 +107,7 @@ export const adminAddPlayer = createServerFn({ method: "POST" })
       p_match_id: data.matchId,
       p_name: data.name,
       p_team: data.team,
+      p_position: data.position as string,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -119,6 +131,129 @@ export const adminMoveSignup = createServerFn({ method: "POST" })
     assertPin(data.pin, process.env["ADMIN_PIN"]);
     const sb = await admin();
     const { error } = await sb.rpc("admin_move_signup", { p_signup_id: data.signupId, p_target: data.target });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminSetPosition = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; signupId: string; position: Position | null }) =>
+    z.object({ pin, signupId: uuid, position }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.rpc("admin_set_position", {
+      p_signup_id: data.signupId,
+      p_position: data.position as string,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminSetTeams = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string; assignments: { id: string; team: "blue" | "red" }[] }) =>
+    z
+      .object({
+        pin,
+        matchId: uuid,
+        assignments: z.array(z.object({ id: uuid, team: z.enum(["blue", "red"]) })).max(40),
+      })
+      .parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.rpc("admin_set_teams", { p_match_id: data.matchId, p_assignments: data.assignments });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminSetGoals = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string; name: string; goals: number }) =>
+    z
+      .object({ pin, matchId: uuid, name: z.string().trim().min(2).max(40), goals: z.number().int().min(0).max(50) })
+      .parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { data: existing, error: e1 } = await sb
+      .from("goals")
+      .select("id, player_name")
+      .eq("match_id", data.matchId);
+    if (e1) throw new Error(e1.message);
+    const row = (existing ?? []).find((r) => r.player_name.toLocaleLowerCase("tr-TR") === data.name.toLocaleLowerCase("tr-TR"));
+    if (data.goals === 0) {
+      if (row) {
+        const { error } = await sb.from("goals").delete().eq("id", row.id);
+        if (error) throw new Error(error.message);
+      }
+    } else if (row) {
+      const { error } = await sb.from("goals").update({ goals: data.goals }).eq("id", row.id);
+      if (error) throw new Error(error.message);
+    } else {
+      const { error } = await sb.from("goals").insert({ match_id: data.matchId, player_name: data.name, goals: data.goals });
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
+/** Money is admin-only: never returned by any public function. */
+export const adminGetFinance = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string }) => z.object({ pin, matchId: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const [{ data: fin, error: e1 }, { data: signups, error: e2 }] = await Promise.all([
+      sb.from("match_finance").select("fee_per_player").eq("match_id", data.matchId).maybeSingle(),
+      sb.from("signups").select("id, signup_payments(paid)").eq("match_id", data.matchId),
+    ]);
+    if (e1) throw new Error(e1.message);
+    if (e2) throw new Error(e2.message);
+    const paid = (signups ?? [])
+      .filter((s) => {
+        const p = s.signup_payments as unknown as { paid: boolean } | { paid: boolean }[] | null;
+        return Array.isArray(p) ? p.some((x) => x.paid) : !!p?.paid;
+      })
+      .map((s) => s.id);
+    return { fee: fin?.fee_per_player ?? 0, paid };
+  });
+
+export const adminSetPaid = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; signupId: string; paid: boolean }) =>
+    z.object({ pin, signupId: uuid, paid: z.boolean() }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb
+      .from("signup_payments")
+      .upsert({ signup_id: data.signupId, paid: data.paid, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminSetFee = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string; fee: number }) =>
+    z.object({ pin, matchId: uuid, fee: z.number().int().min(0).max(100000) }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.from("match_finance").upsert({ match_id: data.matchId, fee_per_player: data.fee });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminDeleteMedia = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; id: string }) => z.object({ pin, id: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { data: row, error: e1 } = await sb.from("media").select("storage_path").eq("id", data.id).maybeSingle();
+    if (e1) throw new Error(e1.message);
+    if (row?.storage_path) await sb.storage.from("media").remove([row.storage_path]);
+    const { error } = await sb.from("media").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

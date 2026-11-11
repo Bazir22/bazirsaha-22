@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { playersQuery } from "@/lib/queries";
 import { addMySignup, getDeviceToken, setLastName } from "@/lib/device";
-import { joinOutcome, normalizeName, TEAM_SHORT, type Lineup, type Signup, type Team } from "@/lib/lineup";
+import { joinOutcome, normalizeName, POSITION_LABEL, POSITIONS, TEAM_SHORT, type Lineup, type Position, type Signup, type Team } from "@/lib/lineup";
 import { cn } from "@/lib/utils";
 
 export function JoinDrawer({
@@ -39,6 +39,7 @@ export function JoinDrawer({
   const { data: roster = [] } = useQuery({ ...playersQuery(), enabled: open });
   const [name, setName] = useState("");
   const [team, setTeam] = useState<Team | null>(null);
+  const [position, setPosition] = useState<Position | null>(null);
 
   const taken = useMemo(
     () => new Set(signups.map((s) => s.player_name.toLocaleLowerCase("tr-TR"))),
@@ -49,6 +50,7 @@ export function JoinDrawer({
   useEffect(() => {
     if (!open) return;
     setName(lastAvailable ? lastName : "");
+    setPosition(null);
     if (initialTeam) setTeam(initialTeam);
     else if (lineup.blueFree > 0 || lineup.redFree > 0)
       setTeam(lineup.blueFree >= lineup.redFree ? "blue" : "red");
@@ -57,7 +59,8 @@ export function JoinDrawer({
   }, [open]);
 
   const q = normalizeName(name).toLocaleLowerCase("tr-TR");
-  const suggestions = roster
+  const names = roster.map((p) => p.name);
+  const suggestions = names
     .filter((n) => !taken.has(n.toLocaleLowerCase("tr-TR")))
     .filter((n) => !q || n.toLocaleLowerCase("tr-TR").includes(q))
     .filter((n) => n.toLocaleLowerCase("tr-TR") !== q)
@@ -66,6 +69,10 @@ export function JoinDrawer({
   const bothFull = lineup.blueFree === 0 && lineup.redFree === 0;
   const outcome = team ? joinOutcome(lineup, team) : null;
   const clean = normalizeName(name);
+  const known = roster.find((p) => p.name.toLocaleLowerCase("tr-TR") === clean.toLocaleLowerCase("tr-TR"));
+  useEffect(() => {
+    if (known?.position) setPosition(known.position as Position);
+  }, [known?.position]);
   const nameTaken = taken.has(clean.toLocaleLowerCase("tr-TR"));
   const valid = clean.length >= 2 && clean.length <= 40 && !!team && outcome !== "other-team" && !nameTaken;
 
@@ -75,6 +82,7 @@ export function JoinDrawer({
         p_match_id: matchId,
         p_name: clean,
         p_team: team!,
+        p_position: position as string,
         p_token: getDeviceToken(),
       });
       if (error) throw new Error(error.message);
@@ -191,6 +199,26 @@ export function JoinDrawer({
                 );
               })}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Mevki</p>
+            <div className="grid grid-cols-4 gap-2">
+              {POSITIONS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPosition((cur) => (cur === p ? null : p))}
+                  className={cn(
+                    "rounded-2xl border-2 px-1 py-2.5 text-xs font-bold transition-colors",
+                    position === p ? "border-primary bg-primary/15 text-primary" : "border-border bg-card text-muted-foreground",
+                  )}
+                >
+                  {POSITION_LABEL[p]}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted-foreground">Adil takım dağıtımı için kullanılır.</p>
           </div>
 
           {bothFull && (

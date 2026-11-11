@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Match/roster rules (team caps, bench, auto-promotion) live in SQL functions (`_join`, `_rebalance`, `join_match`, `leave_match`, `admin_*`); `src/lib/lineup.ts` mirrors them for UI only. Why: concurrent joins from many phones must be atomic.
+- No user accounts anywhere. Public tables are read-only; player writes go through security-definer RPCs (`join_match`, `submit_ratings`, `add_media`), admin writes through PIN-checked server functions in `src/lib/admin.functions.ts`. Why: zero-friction group use.
+- Per-device random token (localStorage) proves ownership: only the joining device can leave, and only the first device that rated under a name can change those ratings. Why: no login, but no impersonation of past votes.
+- Admin access is a shared PIN in the `ADMIN_PIN` secret, re-checked inside every admin server function; the admin entry is hidden (5 quick taps on the logo or `/admin`). Why: simple, hidden admin without accounts.
+- Payments (`signup_payments`, `match_finance`) and individual ratings (`ratings`) are private tables with no public policies; only admin server functions read money, and only aggregate RPCs (`match_rating_summary`, `rating_leaderboard`) expose ratings. Why: players must never see the cash box or who voted what.
+- Rating, top-scorer and fair-split rules live as pure functions in `src/lib/stats.ts` with tests in `src/lib/stats.test.ts`. Why: keep scoring rules testable outside the UI.
+- Uploaded clips go to the private `media` storage bucket and are served via signed URLs from `listMedia`/`getMatch`. Why: public buckets are blocked for this workspace.
+- Public reads go through server functions with a publishable client (`src/lib/matches.functions.ts`) + route loaders; realtime subscriptions only invalidate React Query caches. Why: SSR-safe data with live updates.
