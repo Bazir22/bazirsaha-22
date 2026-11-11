@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as MacMatchIdRouteImport } from './routes/mac.$matchId'
+import { Route as AdminMacMatchIdRouteImport } from './routes/admin.mac.$matchId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MacMatchIdRoute = MacMatchIdRouteImport.update({
+  id: '/mac/$matchId',
+  path: '/mac/$matchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMacMatchIdRoute = AdminMacMatchIdRouteImport.update({
+  id: '/admin/mac/$matchId',
+  path: '/admin/mac/$matchId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/mac/$matchId': typeof MacMatchIdRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/mac/$matchId': typeof MacMatchIdRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/mac/$matchId': typeof MacMatchIdRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/mac/$matchId' | '/admin/' | '/admin/mac/$matchId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/mac/$matchId' | '/admin' | '/admin/mac/$matchId'
+  id: '__root__' | '/' | '/mac/$matchId' | '/admin/' | '/admin/mac/$matchId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MacMatchIdRoute: typeof MacMatchIdRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminMacMatchIdRoute: typeof AdminMacMatchIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mac/$matchId': {
+      id: '/mac/$matchId'
+      path: '/mac/$matchId'
+      fullPath: '/mac/$matchId'
+      preLoaderRoute: typeof MacMatchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/mac/$matchId': {
+      id: '/admin/mac/$matchId'
+      path: '/admin/mac/$matchId'
+      fullPath: '/admin/mac/$matchId'
+      preLoaderRoute: typeof AdminMacMatchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MacMatchIdRoute: MacMatchIdRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminMacMatchIdRoute: AdminMacMatchIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

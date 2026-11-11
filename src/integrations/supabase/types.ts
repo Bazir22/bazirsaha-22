@@ -1,0 +1,589 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      goals: {
+        Row: {
+          created_at: string
+          goals: number
+          id: string
+          match_id: string
+          player_name: string
+        }
+        Insert: {
+          created_at?: string
+          goals: number
+          id?: string
+          match_id: string
+          player_name: string
+        }
+        Update: {
+          created_at?: string
+          goals?: number
+          id?: string
+          match_id?: string
+          player_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_finance: {
+        Row: {
+          fee_per_player: number
+          match_id: string
+        }
+        Insert: {
+          fee_per_player?: number
+          match_id: string
+        }
+        Update: {
+          fee_per_player?: number
+          match_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_finance_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          blue_score: number | null
+          capacity: number
+          created_at: string
+          field_name: string
+          id: string
+          is_open: boolean
+          location: string | null
+          match_date: string
+          match_time: string
+          notes: string | null
+          red_score: number | null
+          title: string
+        }
+        Insert: {
+          blue_score?: number | null
+          capacity?: number
+          created_at?: string
+          field_name: string
+          id?: string
+          is_open?: boolean
+          location?: string | null
+          match_date: string
+          match_time: string
+          notes?: string | null
+          red_score?: number | null
+          title?: string
+        }
+        Update: {
+          blue_score?: number | null
+          capacity?: number
+          created_at?: string
+          field_name?: string
+          id?: string
+          is_open?: boolean
+          location?: string | null
+          match_date?: string
+          match_time?: string
+          notes?: string | null
+          red_score?: number | null
+          title?: string
+        }
+        Relationships: []
+      }
+      media: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          id: string
+          kind: string
+          match_id: string | null
+          storage_path: string | null
+          title: string
+          url: string | null
+        }
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          match_id?: string | null
+          storage_path?: string | null
+          title: string
+          url?: string | null
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          match_id?: string | null
+          storage_path?: string | null
+          title?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      players: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          position: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          position?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          position?: string | null
+        }
+        Relationships: []
+      }
+      ratings: {
+        Row: {
+          created_at: string
+          id: string
+          match_id: string
+          ratee_name: string
+          rater_name: string
+          rater_token: string
+          score: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          match_id: string
+          ratee_name: string
+          rater_name: string
+          rater_token: string
+          score: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          match_id?: string
+          ratee_name?: string
+          rater_name?: string
+          rater_token?: string
+          score?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signup_payments: {
+        Row: {
+          paid: boolean
+          signup_id: string
+          updated_at: string
+        }
+        Insert: {
+          paid?: boolean
+          signup_id: string
+          updated_at?: string
+        }
+        Update: {
+          paid?: boolean
+          signup_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signup_payments_signup_id_fkey"
+            columns: ["signup_id"]
+            isOneToOne: true
+            referencedRelation: "signups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signup_tokens: {
+        Row: {
+          signup_id: string
+          token: string
+        }
+        Insert: {
+          signup_id: string
+          token: string
+        }
+        Update: {
+          signup_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signup_tokens_signup_id_fkey"
+            columns: ["signup_id"]
+            isOneToOne: true
+            referencedRelation: "signups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      signups: {
+        Row: {
+          created_at: string
+          id: string
+          is_substitute: boolean
+          match_id: string
+          player_name: string
+          position: string | null
+          team: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_substitute?: boolean
+          match_id: string
+          player_name: string
+          position?: string | null
+          team?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_substitute?: boolean
+          match_id?: string
+          player_name?: string
+          position?: string | null
+          team?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signups_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      _join: {
+        Args: {
+          p_ignore_closed: boolean
+          p_match_id: string
+          p_name: string
+          p_position: string
+          p_team: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          is_substitute: boolean
+          match_id: string
+          player_name: string
+          position: string | null
+          team: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "signups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _rebalance: { Args: { p_match_id: string }; Returns: undefined }
+      add_media: {
+        Args: {
+          p_added_by: string
+          p_kind: string
+          p_match_id: string
+          p_storage_path: string
+          p_title: string
+          p_url: string
+        }
+        Returns: {
+          added_by: string | null
+          created_at: string
+          id: string
+          kind: string
+          match_id: string | null
+          storage_path: string | null
+          title: string
+          url: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "media"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_add_player: {
+        Args: {
+          p_match_id: string
+          p_name: string
+          p_position: string
+          p_team: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          is_substitute: boolean
+          match_id: string
+          player_name: string
+          position: string | null
+          team: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "signups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_move_signup: {
+        Args: { p_signup_id: string; p_target: string }
+        Returns: undefined
+      }
+      admin_rebalance: { Args: { p_match_id: string }; Returns: undefined }
+      admin_remove_signup: { Args: { p_signup_id: string }; Returns: undefined }
+      admin_set_position: {
+        Args: { p_position: string; p_signup_id: string }
+        Returns: undefined
+      }
+      admin_set_teams: {
+        Args: { p_assignments: Json; p_match_id: string }
+        Returns: undefined
+      }
+      join_match: {
+        Args: {
+          p_match_id: string
+          p_name: string
+          p_position: string
+          p_team: string
+          p_token: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          is_substitute: boolean
+          match_id: string
+          player_name: string
+          position: string | null
+          team: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "signups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      leave_match: {
+        Args: { p_signup_id: string; p_token: string }
+        Returns: undefined
+      }
+      match_rating_summary: {
+        Args: { p_match_id: string }
+        Returns: {
+          avg_score: number
+          player_name: string
+          votes: number
+        }[]
+      }
+      match_rating_voters: {
+        Args: { p_match_id: string }
+        Returns: {
+          rater_name: string
+        }[]
+      }
+      rating_leaderboard: {
+        Args: never
+        Returns: {
+          avg_score: number
+          matches: number
+          motm: number
+          player_name: string
+          votes: number
+        }[]
+      }
+      submit_ratings: {
+        Args: {
+          p_match_id: string
+          p_rater: string
+          p_scores: Json
+          p_token: string
+        }
+        Returns: number
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
