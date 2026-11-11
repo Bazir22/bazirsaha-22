@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/gol-kralligi")({
   head: () => ({
     meta: [
-      { title: "Gol Krallığı — BazırSaha" },
+      { title: "Gol Krallığı — BAZIRSAHA" },
       { name: "description", content: "Halı saha maçlarında en çok gol atanlar. Her maçın golleri işlendikçe sıralama güncellenir." },
-      { property: "og:title", content: "Gol Krallığı — BazırSaha" },
+      { property: "og:title", content: "Gol Krallığı — BAZIRSAHA" },
       { property: "og:description", content: "Halı saha maçlarında en çok gol atanlar. Her maçın golleri işlendikçe sıralama güncellenir." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -29,9 +29,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
-      { title: "Yönetici Paneli — BazırSaha" },
+      { title: "Yönetici Paneli — BAZIRSAHA" },
       { name: "description", content: "Maç oluştur, kayıtları aç/kapat ve kadroları düzenle." },
-      { property: "og:title", content: "Yönetici Paneli — BazırSaha" },
+      { property: "og:title", content: "Yönetici Paneli — BAZIRSAHA" },
       { property: "og:description", content: "Maç oluştur, kayıtları aç/kapat ve kadroları düzenle." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

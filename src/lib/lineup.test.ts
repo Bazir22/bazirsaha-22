@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildLineup, joinOutcome, type Signup, type Team } from "./lineup";
+import { buildLineup, formation, formationLines, joinOutcome, type Signup, type Team } from "./lineup";
 
 let n = 0;
-function s(team: Team | null, sub = false): Signup {
+function s(team: Team | null, slot: number | null, sub = false): Signup {
   n += 1;
   return {
     id: `id-${n}`,
@@ -10,40 +10,64 @@ function s(team: Team | null, sub = false): Signup {
     player_name: `Oyuncu ${n}`,
     team,
     position: null,
+    slot,
     is_substitute: sub,
     created_at: `2026-11-11T10:00:${String(n).padStart(2, "0")}Z`,
   };
 }
 
+describe("formation", () => {
+  it("lines up 7-a-side as 1 goalkeeper, 2 defenders, 3 midfielders, 1 forward", () => {
+    expect(formation(7)).toEqual(["GK", "DEF", "DEF", "MID", "MID", "MID", "FWD"]);
+    const lines = formationLines(7);
+    expect(lines.map((l) => l.length)).toEqual([1, 2, 3, 1]);
+    expect(lines[0]![0]!.label).toBe("Kaleci");
+    expect(lines[1]!.map((x) => x.label)).toEqual(["Sol Bek", "Sağ Bek"]);
+  });
+
+  it("always puts the goalkeeper in slot 0 alone on its line", () => {
+    for (let per = 1; per <= 20; per++) {
+      expect(formation(per)).toHaveLength(per);
+      expect(formation(per)[0]).toBe("GK");
+      expect(formation(per).filter((p) => p === "GK")).toHaveLength(1);
+    }
+  });
+});
+
 describe("lineup rules", () => {
+  it("shows a player in the exact slot they picked, not the next free one from the left", () => {
+    const rightBack = s("blue", 2);
+    const l = buildLineup([rightBack], 14);
+    expect(l.blueSlots[1]).toBeNull();
+    expect(l.blueSlots[2]?.id).toBe(rightBack.id);
+  });
+
   it("splits a 14-player match into 7 per team and counts 12/14 filled", () => {
-    const signups = [...Array.from({ length: 6 }, () => s("blue")), ...Array.from({ length: 6 }, () => s("red"))];
+    const signups = [...[0, 1, 2, 3, 4, 5].map((i) => s("blue", i)), ...[0, 1, 2, 3, 4, 5].map((i) => s("red", i))];
     const l = buildLineup(signups, 14);
     expect(l.perTeam).toBe(7);
     expect(l.filled).toBe(12);
     expect(l.free).toBe(2);
-    expect(l.blueSlots).toHaveLength(7);
     expect(l.blueSlots.filter((x) => x === null)).toHaveLength(1);
   });
 
   it("sends a new player to the bench once both teams are full", () => {
-    const signups = [...Array.from({ length: 7 }, () => s("blue")), ...Array.from({ length: 7 }, () => s("red"))];
+    const signups = [...[0, 1, 2, 3, 4, 5, 6].map((i) => s("blue", i)), ...[0, 1, 2, 3, 4, 5, 6].map((i) => s("red", i))];
     const l = buildLineup(signups, 14);
     expect(l.isFull).toBe(true);
-    expect(joinOutcome(l, "blue")).toBe("bench");
+    expect(joinOutcome(l, "blue", "MID")).toBe("bench");
   });
 
-  it("blocks a full team while the other team still has room", () => {
-    const signups = [...Array.from({ length: 7 }, () => s("blue")), s("red")];
-    const l = buildLineup(signups, 14);
-    expect(joinOutcome(l, "blue")).toBe("other-team");
-    expect(joinOutcome(l, "red")).toBe("main");
+  it("blocks a position that is full in the chosen team but open in the other", () => {
+    const l = buildLineup([s("blue", 0)], 14);
+    expect(joinOutcome(l, "blue", "GK")).toBe("other-team");
+    expect(joinOutcome(l, "red", "GK")).toBe("main");
   });
 
   it("keeps substitutes out of the main count, in arrival order", () => {
-    const a = s("blue", true);
-    const b = s(null, true);
-    const l = buildLineup([b, s("red"), a], 14);
+    const a = s("blue", null, true);
+    const b = s(null, null, true);
+    const l = buildLineup([b, s("red", 0), a], 14);
     expect(l.filled).toBe(1);
     expect(l.bench.map((x) => x.id)).toEqual([a.id, b.id]);
   });

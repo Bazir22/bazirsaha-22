@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { leaderboardsQuery, matchQuery } from "@/lib/queries";
 import { useLiveMatch } from "@/hooks/use-live";
 import { adminAddPlayer, adminMoveSignup, adminRemoveSignup, adminSetGoals, adminSetPosition, adminSetTeams, updateMatch } from "@/lib/admin.functions";
-import { buildLineup, normalizeName, POSITION_LABEL, POSITION_SHORT, POSITIONS, TEAM_SHORT, type Position, type Signup, type Team } from "@/lib/lineup";
+import { buildLineup, normalizeName, slotLabel, POSITION_LABEL, POSITION_SHORT, POSITIONS, TEAM_SHORT, type Position, type Signup, type Team } from "@/lib/lineup";
 import { fairSplit } from "@/lib/stats";
 import { buildWhatsAppText } from "@/lib/whatsapp";
 import { ScoreEditor } from "@/components/halisaha/admin/ScoreEditor";
@@ -45,9 +45,9 @@ import {
 export const Route = createFileRoute("/admin/mac/$matchId")({
   head: () => ({
     meta: [
-      { title: "Kadro Yönetimi — BazırSaha" },
+      { title: "Kadro Yönetimi — BAZIRSAHA" },
       { name: "description", content: "Maç bilgilerini ve kadroyu düzenle." },
-      { property: "og:title", content: "Kadro Yönetimi — BazırSaha" },
+      { property: "og:title", content: "Kadro Yönetimi — BAZIRSAHA" },
       { property: "og:description", content: "Maç bilgilerini ve kadroyu düzenle." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -193,7 +193,12 @@ function ManageMatch() {
       >
         {initials(s.player_name)}
       </span>
-      <span className="flex-1 truncate text-sm font-semibold">{s.player_name}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold">{s.player_name}</span>
+        {!s.is_substitute && slotLabel(lineup.perTeam, s.slot) && (
+          <span className="block text-[11px] text-muted-foreground">{slotLabel(lineup.perTeam, s.slot)}</span>
+        )}
+      </span>
       {s.position ? (
         <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-primary">{POSITION_SHORT[s.position]}</span>
       ) : (

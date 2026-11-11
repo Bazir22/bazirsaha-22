@@ -18,9 +18,9 @@ import type { MatchSummary } from "@/lib/matches.functions";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "BazırSaha — Maçlar, Skorlar ve Kadrolar" },
+      { title: "BAZIRSAHA — Maçlar, Skorlar ve Kadrolar" },
       { name: "description", content: "Sıradaki halı saha maçı, canlı geri sayım, son maçın skoru ve maçın adamı. Üyeliksiz kadroya yazıl." },
-      { property: "og:title", content: "BazırSaha — Maçlar, Skorlar ve Kadrolar" },
+      { property: "og:title", content: "BAZIRSAHA — Maçlar, Skorlar ve Kadrolar" },
       { property: "og:description", content: "Sıradaki halı saha maçı, canlı geri sayım, son maçın skoru ve maçın adamı. Üyeliksiz kadroya yazıl." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

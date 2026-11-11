@@ -1,5 +1,5 @@
 import type { Lineup, Match } from "@/lib/lineup";
-import { POSITION_SHORT } from "@/lib/lineup";
+import { POSITION_SHORT, slotLabel } from "@/lib/lineup";
 import type { GoalRow, RatingRow } from "@/lib/stats";
 import { manOfTheMatch } from "@/lib/stats";
 import { formatMatchDate, formatTime, matchStart } from "@/lib/format";
@@ -22,8 +22,14 @@ export function buildWhatsAppText(opts: {
   url: string;
 }) {
   const { match, lineup, goals, ratings, url } = opts;
-  const name = (s: { player_name: string; position: string | null }) =>
-    `${s.player_name}${s.position ? ` (${POSITION_SHORT[s.position as keyof typeof POSITION_SHORT]})` : ""}`;
+  const name = (s: { player_name: string; position: string | null; slot: number | null; is_substitute: boolean }) => {
+    const where = !s.is_substitute
+      ? slotLabel(lineup.perTeam, s.slot)
+      : s.position
+        ? POSITION_SHORT[s.position as keyof typeof POSITION_SHORT]
+        : null;
+    return `${s.player_name}${where ? ` (${where})` : ""}`;
+  };
   const lines: string[] = [];
   lines.push(`⚽ *${match.title.toLocaleUpperCase("tr-TR")}*`);
   lines.push(`📅 ${formatMatchDate(match.match_date)} · ⏰ ${formatTime(match.match_time)}`);

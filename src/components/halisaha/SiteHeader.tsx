@@ -20,7 +20,7 @@ export function SiteHeader() {
             <Goal className="size-4" strokeWidth={2.5} />
           </span>
           <span className="font-display text-xl font-bold uppercase tracking-wide">
-            Bazır<span className="text-primary">Saha</span>
+            BAZIR<span className="text-primary">SAHA</span>
           </span>
         </Link>
         <Link

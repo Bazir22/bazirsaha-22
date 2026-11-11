@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/puanlar")({
   head: () => ({
     meta: [
-      { title: "Oyuncu Puanları — BazırSaha" },
+      { title: "Oyuncu Puanları — BAZIRSAHA" },
       { name: "description", content: "Maç sonu arkadaşlarının verdiği 1-10 puanların ortalaması ve Maçın Adamı ödülleri." },
-      { property: "og:title", content: "Oyuncu Puanları — BazırSaha" },
+      { property: "og:title", content: "Oyuncu Puanları — BAZIRSAHA" },
       { property: "og:description", content: "Maç sonu arkadaşlarının verdiği 1-10 puanların ortalaması ve Maçın Adamı ödülleri." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

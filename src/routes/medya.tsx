@@ -15,9 +15,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/medya")({
   head: () => ({
     meta: [
-      { title: "Medya / Goller — BazırSaha" },
+      { title: "Medya / Goller — BAZIRSAHA" },
       { name: "description", content: "Halı sahadaki en güzel goller ve anlar: YouTube, Instagram linkleri ve yüklenen videolar." },
-      { property: "og:title", content: "Medya / Goller — BazırSaha" },
+      { property: "og:title", content: "Medya / Goller — BAZIRSAHA" },
       { property: "og:description", content: "Halı sahadaki en güzel goller ve anlar: YouTube, Instagram linkleri ve yüklenen videolar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

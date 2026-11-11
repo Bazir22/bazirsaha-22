@@ -271,6 +271,7 @@ export type Database = {
           match_id: string
           player_name: string
           position: string | null
+          slot: number | null
           team: string | null
         }
         Insert: {
@@ -280,6 +281,7 @@ export type Database = {
           match_id: string
           player_name: string
           position?: string | null
+          slot?: number | null
           team?: string | null
         }
         Update: {
@@ -289,6 +291,7 @@ export type Database = {
           match_id?: string
           player_name?: string
           position?: string | null
+          slot?: number | null
           team?: string | null
         }
         Relationships: [
@@ -306,12 +309,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _free_slot: {
+        Args: { p_match_id: string; p_position: string; p_team: string }
+        Returns: number
+      }
       _join: {
         Args: {
-          p_ignore_closed: boolean
           p_match_id: string
           p_name: string
           p_position: string
+          p_slot: number
+          p_strict: boolean
           p_team: string
         }
         Returns: {
@@ -321,6 +329,7 @@ export type Database = {
           match_id: string
           player_name: string
           position: string | null
+          slot: number | null
           team: string | null
         }
         SetofOptions: {
@@ -371,6 +380,7 @@ export type Database = {
           match_id: string
           player_name: string
           position: string | null
+          slot: number | null
           team: string | null
         }
         SetofOptions: {
@@ -394,11 +404,13 @@ export type Database = {
         Args: { p_assignments: Json; p_match_id: string }
         Returns: undefined
       }
+      formation: { Args: { p_per: number }; Returns: string[] }
       join_match: {
         Args: {
           p_match_id: string
           p_name: string
           p_position: string
+          p_slot: number
           p_team: string
           p_token: string
         }
@@ -409,6 +421,7 @@ export type Database = {
           match_id: string
           player_name: string
           position: string | null
+          slot: number | null
           team: string | null
         }
         SetofOptions: {

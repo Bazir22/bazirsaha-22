@@ -28,10 +28,10 @@ import { buildWhatsAppText } from "@/lib/whatsapp";
 export const Route = createFileRoute("/mac/$matchId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(matchQuery(params.matchId)),
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Maç bulunamadı — BazırSaha" }, { name: "robots", content: "noindex" }] };
+    if (!loaderData) return { meta: [{ title: "Maç bulunamadı — BAZIRSAHA" }, { name: "robots", content: "noindex" }] };
     const m = loaderData.match;
     const filled = loaderData.signups.filter((s) => !s.is_substitute).length;
-    const title = `${m.title} · ${formatMatchDate(m.match_date)} ${formatTime(m.match_time)} — BazırSaha`;
+    const title = `${m.title} · ${formatMatchDate(m.match_date)} ${formatTime(m.match_time)} — BAZIRSAHA`;
     const desc = `${m.field_name} · ${filled}/${m.capacity} dolu. Adını yaz, takımını seç, kadroya gir.`;
     return {
       meta: [
@@ -80,9 +80,11 @@ function MatchPage() {
 
   const [open, setOpen] = useState(false);
   const [team, setTeam] = useState<Team | null>(null);
-  const openJoin = (t: Team | null) => {
+  const [slot, setSlot] = useState<number | null>(null);
+  const openJoin = (t: Team | null, s: number | null = null) => {
     if (!match.is_open) return;
     setTeam(t);
+    setSlot(s);
     setOpen(true);
   };
 
@@ -226,6 +228,7 @@ function MatchPage() {
         lineup={lineup}
         signups={signups}
         initialTeam={team}
+        initialSlot={slot}
         lastName={lastName}
       />
     </main>
