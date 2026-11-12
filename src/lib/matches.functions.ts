@@ -67,17 +67,22 @@ export type MatchSummary = Match & { main_count: number; bench_count: number };
 
 export const listMatches = createServerFn({ method: "GET" }).handler(async () => {
   const sb = makePublicClient();
-  const { data, error } = await sb
-    .from("matches")
-    .select("*, signups(is_substitute)")
-    .order("match_date", { ascending: false })
-    .order("match_time", { ascending: false })
-    .limit(60);
+  const [{ data, error }, counts] = await Promise.all([
+    sb
+      .from("matches")
+      .select("*")
+      .order("match_date", { ascending: false })
+      .order("match_time", { ascending: false })
+      .limit(60),
+    sb.rpc("match_signup_counts"),
+  ]);
   if (error) throw new Error(error.message);
-  return (data ?? []).map(({ signups, ...m }) => ({
+  if (counts.error) throw new Error(counts.error.message);
+  const byMatch = new Map((counts.data ?? []).map((c) => [c.match_id, c]));
+  return (data ?? []).map((m) => ({
     ...(m as Match),
-    main_count: (signups ?? []).filter((s) => !s.is_substitute).length,
-    bench_count: (signups ?? []).filter((s) => s.is_substitute).length,
+    main_count: byMatch.get(m.id)?.main_count ?? 0,
+    bench_count: byMatch.get(m.id)?.bench_count ?? 0,
   })) as MatchSummary[];
 });
 
@@ -87,7 +92,7 @@ export const getMatch = createServerFn({ method: "GET" })
     const sb = makePublicClient();
     const [m, s, g, r, v, md] = await Promise.all([
       sb.from("matches").select("*").eq("id", data.id).maybeSingle(),
-      sb.from("signups").select("*").eq("match_id", data.id).order("created_at"),
+      sb.rpc("match_signups", { p_match_id: data.id }),
       sb.from("goals").select("match_id, player_name, goals").eq("match_id", data.id).order("goals", { ascending: false }),
       sb.rpc("match_rating_summary", { p_match_id: data.id }),
       sb.rpc("match_rating_voters", { p_match_id: data.id }),

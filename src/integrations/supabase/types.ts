@@ -82,6 +82,7 @@ export type Database = {
           match_time: string
           notes: string | null
           red_score: number | null
+          roster_updated_at: string | null
           title: string
         }
         Insert: {
@@ -96,6 +97,7 @@ export type Database = {
           match_time: string
           notes?: string | null
           red_score?: number | null
+          roster_updated_at?: string | null
           title?: string
         }
         Update: {
@@ -110,6 +112,7 @@ export type Database = {
           match_time?: string
           notes?: string | null
           red_score?: number | null
+          roster_updated_at?: string | null
           title?: string
         }
         Relationships: []
@@ -447,6 +450,27 @@ export type Database = {
         Args: { p_match_id: string }
         Returns: {
           rater_name: string
+        }[]
+      }
+      match_signup_counts: {
+        Args: never
+        Returns: {
+          bench_count: number
+          main_count: number
+          match_id: string
+        }[]
+      }
+      match_signups: {
+        Args: { p_match_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          is_substitute: boolean
+          match_id: string
+          player_name: string
+          position: string
+          slot: number
+          team: string
         }[]
       }
       rating_leaderboard: {

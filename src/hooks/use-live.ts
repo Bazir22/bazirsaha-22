@@ -2,7 +2,10 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Refetch match data whenever anyone joins/leaves or the admin edits it. */
+/**
+ * Refetch match data whenever anyone joins/leaves or the admin edits it.
+ * Signups are not readable directly; roster changes bump matches.roster_updated_at instead.
+ */
 export function useLiveMatch(matchId: string) {
   const qc = useQueryClient();
   useEffect(() => {
@@ -12,7 +15,6 @@ export function useLiveMatch(matchId: string) {
     };
     const channel = supabase
       .channel(`match-${matchId}-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "signups" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "goals" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "media" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "matches", filter: `id=eq.${matchId}` }, refresh)
@@ -29,7 +31,6 @@ export function useLiveMatches() {
     const refresh = () => qc.invalidateQueries({ queryKey: ["matches"] });
     const channel = supabase
       .channel(`matches-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "signups" }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "matches" }, refresh)
       .subscribe();
     return () => {

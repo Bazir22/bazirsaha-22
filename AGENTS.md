@@ -40,3 +40,4 @@ use the editor.
 - Rating, top-scorer and fair-split rules live as pure functions in `src/lib/stats.ts` with tests in `src/lib/stats.test.ts`. Why: keep scoring rules testable outside the UI.
 - Uploaded clips go to the private `media` storage bucket and are served via signed URLs from `listMedia`/`getMatch`. Why: public buckets are blocked for this workspace.
 - Public reads go through server functions with a publishable client (`src/lib/matches.functions.ts`) + route loaders; realtime subscriptions only invalidate React Query caches. Why: SSR-safe data with live updates.
+- `signups` has no public read policy: rosters come from `match_signups(match_id)` and counts from `match_signup_counts()`; roster changes bump `matches.roster_updated_at` so realtime on `matches` drives live refresh. Why: the full sign-up table must not be dumpable through the public API.
