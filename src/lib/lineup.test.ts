@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLineup, formation, formationLines, joinOutcome, type Signup, type Team } from "./lineup";
+import { buildLineup, formation, formationLines, joinOutcome, lineForViewer, type Signup, type Team } from "./lineup";
 
 let n = 0;
 function s(team: Team | null, slot: number | null, sub = false): Signup {
@@ -70,5 +70,16 @@ describe("lineup rules", () => {
     const l = buildLineup([b, s("red", 0), a], 14);
     expect(l.filled).toBe(1);
     expect(l.bench.map((x) => x.id)).toEqual([a.id, b.id]);
+  });
+});
+
+describe("lineForViewer", () => {
+  const mids = formationLines(7)[2]!;
+  it("keeps red's left wing on the viewer's left (red attacks up the screen)", () => {
+    expect(lineForViewer("red", mids).map((x) => x.label)).toEqual(["Sol Kanat", "Orta Saha", "Sağ Kanat"]);
+  });
+  it("mirrors blue so its left wing sits on the viewer's right (blue attacks down the screen)", () => {
+    expect(lineForViewer("blue", mids).map((x) => x.label)).toEqual(["Sağ Kanat", "Orta Saha", "Sol Kanat"]);
+    expect(lineForViewer("blue", formationLines(7)[1]!).map((x) => x.label)).toEqual(["Sağ Bek", "Sol Bek"]);
   });
 });

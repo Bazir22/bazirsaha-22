@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import type { Position } from "@/lib/lineup";
+import { goalsAllowed } from "@/lib/stats";
 
 // Admin actions are guarded by a shared PIN kept in the ADMIN_PIN secret.
 // Every call re-checks it on the server; the browser only remembers what the admin typed.
@@ -177,6 +178,12 @@ export const adminSetGoals = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     assertPin(data.pin, process.env["ADMIN_PIN"]);
     const sb = await admin();
+    const { data: m, error: e0 } = await sb.from("matches").select("match_date, match_time").eq("id", data.matchId).maybeSingle();
+    if (e0) throw new Error(e0.message);
+    if (!m) throw new Error("Maç bulunamadı.");
+    if (data.goals > 0 && !goalsAllowed(m.match_date, m.match_time, Date.now())) {
+      throw new Error("Goller maç başladıktan sonra girilebilir.");
+    }
     const { data: existing, error: e1 } = await sb
       .from("goals")
       .select("id, player_name")

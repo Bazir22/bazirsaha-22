@@ -118,3 +118,8 @@ export function fairSplit(players: SplitPlayer[]): Record<string, Team> {
   teams.red.forEach((p) => (out[p.id] = "red"));
   return out;
 }
+
+/** Goals can only be recorded once the match has kicked off (Türkiye time, UTC+3). */
+export function goalsAllowed(date: string, time: string, now: number) {
+  return now >= new Date(`${date}T${time.slice(0, 5)}:00+03:00`).getTime();
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanRatings, fairSplit, manOfTheMatch, topScorers, type SplitPlayer } from "./stats";
+import { cleanRatings, fairSplit, goalsAllowed, manOfTheMatch, topScorers, type SplitPlayer } from "./stats";
 
 describe("player ratings", () => {
   it("drops the rater's own score and anything outside 1-10", () => {
@@ -65,5 +65,13 @@ describe("fair team split", () => {
     const split = fairSplit(players.slice(0, 7));
     const blue = Object.values(split).filter((t) => t === "blue").length;
     expect(Math.abs(blue - (7 - blue))).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("goalsAllowed", () => {
+  it("blocks goals before kickoff and allows them from kickoff on", () => {
+    // 17 Nov 2026 21:00 in Türkiye = 18:00 UTC
+    expect(goalsAllowed("2026-11-17", "21:00:00", Date.parse("2026-11-17T17:59:00Z"))).toBe(false);
+    expect(goalsAllowed("2026-11-17", "21:00:00", Date.parse("2026-11-17T18:00:00Z"))).toBe(true);
   });
 });

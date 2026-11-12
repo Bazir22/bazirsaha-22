@@ -8,7 +8,8 @@ import { leaderboardsQuery, matchQuery } from "@/lib/queries";
 import { useLiveMatch } from "@/hooks/use-live";
 import { adminAddPlayer, adminMoveSignup, adminRemoveSignup, adminSetGoals, adminSetPosition, adminSetTeams, updateMatch } from "@/lib/admin.functions";
 import { buildLineup, normalizeName, slotLabel, POSITION_LABEL, POSITION_SHORT, POSITIONS, TEAM_SHORT, type Position, type Signup, type Team } from "@/lib/lineup";
-import { fairSplit } from "@/lib/stats";
+import { fairSplit, goalsAllowed } from "@/lib/stats";
+import { useNow } from "@/hooks/use-now";
 import { buildWhatsAppText } from "@/lib/whatsapp";
 import { ScoreEditor } from "@/components/halisaha/admin/ScoreEditor";
 import { GoalsEditor } from "@/components/halisaha/admin/GoalsEditor";
@@ -66,6 +67,7 @@ function ManageMatch() {
   const { matchId } = Route.useParams();
   const { pin, handleError } = useAdmin();
   const { data } = useSuspenseQuery(matchQuery(matchId));
+  const now = useNow();
   const { match, signups, goals, ratings } = data;
   const { data: boards } = useQuery(leaderboardsQuery());
   useLiveMatch(matchId);
@@ -331,6 +333,7 @@ function ManageMatch() {
       />
 
       <GoalsEditor
+        locked={now === null || !goalsAllowed(match.match_date, match.match_time, now)}
         players={[...mainPlayers, ...lineup.bench]}
         goals={goals}
         onSet={async (name, n) => {

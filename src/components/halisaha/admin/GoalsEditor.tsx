@@ -9,7 +9,9 @@ export function GoalsEditor({
   players,
   goals,
   onSet,
+  locked = false,
 }: {
+  locked?: boolean;
   players: Signup[];
   goals: GoalRow[];
   onSet: (name: string, goals: number) => Promise<void>;
@@ -29,7 +31,9 @@ export function GoalsEditor({
     <section className="rounded-3xl border border-border bg-card p-4">
       <h2 className="mb-1 font-display text-lg font-bold uppercase">⚽ Goller</h2>
       <p className="mb-3 text-xs text-muted-foreground">Her gol için + bas. Gol Krallığı tablosu anında güncellenir.</p>
-      {players.length === 0 ? (
+      {locked ? (
+        <p className="rounded-2xl bg-muted/50 p-3 text-sm text-muted-foreground">Maç henüz başlamadı. Goller maç saatinden sonra girilebilir.</p>
+      ) : players.length === 0 ? (
         <p className="text-sm text-muted-foreground">Kadroda oyuncu yok.</p>
       ) : (
         <ul className="grid gap-1.5 sm:grid-cols-2">

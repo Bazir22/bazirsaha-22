@@ -1,4 +1,4 @@
-import { formationLines, type Lineup, type Team } from "@/lib/lineup";
+import { formationLines, lineForViewer, type Lineup, type Team } from "@/lib/lineup";
 import { PlayerSlot } from "./PlayerSlot";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +47,7 @@ function TeamHalf({
               <div className={cn("absolute right-1", team === "blue" ? "top-1" : "bottom-6")}>{freeChip}</div>
             </>
           )}
-          {line.map((slot) => {
+          {lineForViewer(team, line).map((slot) => {
             const s = slots[slot.index] ?? null;
             return (
               <PlayerSlot

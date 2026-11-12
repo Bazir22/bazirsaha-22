@@ -107,6 +107,15 @@ export function formationLines(per: number): FormationSlot[][] {
   return lines;
 }
 
+/**
+ * Screen order (viewer's left → right) of one formation line.
+ * Red attacks up the screen, so its left is the viewer's left. Blue attacks down,
+ * facing the viewer, so its left/right are mirrored on screen.
+ */
+export function lineForViewer<T>(team: Team, line: T[]): T[] {
+  return team === "blue" ? [...line].reverse() : line;
+}
+
 export function slotLabel(per: number, slot: number | null) {
   if (slot === null) return null;
   return formationLines(per).flat().find((s) => s.index === slot)?.label ?? null;
