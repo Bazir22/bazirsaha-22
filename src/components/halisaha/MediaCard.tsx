@@ -20,6 +20,8 @@ export function MediaCard({ item, onDelete }: { item: MediaItem; onDelete?: (() 
             allowFullScreen
           />
         ) : ig ? (
+                  ) : item.kind === "photo" && item.url ? (
+          <img src={item.url} alt={item.title} loading="lazy" className="max-h-[480px] w-full object-contain" />
           <iframe className="h-[560px] w-full" src={ig} title={item.title} loading="lazy" allowFullScreen />
         ) : item.kind === "video" && item.url ? (
           <video className="aspect-video w-full bg-scoreboard" src={item.url} controls preload="metadata" playsInline />

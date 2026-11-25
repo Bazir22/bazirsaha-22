@@ -112,7 +112,7 @@ export function AddMediaSheet({
       >
         <div aria-hidden className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-muted" />
         <SheetHeader className="p-4 text-left">
-          <SheetTitle className="font-display text-2xl font-bold uppercase tracking-wide">Gol / Video Paylaş</SheetTitle>
+          <SheetTitle className="font-display text-2xl font-bold uppercase tracking-wide">Gol / Video / Foto Paylaş</SheetTitle>
           <SheetDescription>YouTube, Instagram linki yapıştır ya da telefondan video yükle.</SheetDescription>
         </SheetHeader>
         <form
@@ -126,7 +126,7 @@ export function AddMediaSheet({
             {(
               [
                 ["link", "Link", Link2],
-                ["file", "Video yükle", Upload],
+                ["file", "Dosya yükle", Upload],
               ] as const
             ).map(([m, label, Icon]) => (
               <button
