@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getLastName, setLastName } from "@/lib/device";
-import { detectKind } from "@/lib/media";
+import { detectKind, isImageFile } from "@/lib/media";
 import type { MatchSummary } from "@/lib/matches.functions";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,25 @@ export function AddMediaSheet({
   const [file, setFile] = useState<File | null>(null);
   const [by, setBy] = useState("");
   const [matchId, setMatchId] = useState<string>("");
+  const [progress, setProgress] = useState<number | null>(null);
+
+  /** XHR so the upload bar can show real progress (supabase-js uses fetch). */
+  const uploadWithProgress = (path: string, f: File) =>
+    new Promise<void>((resolve, reject) => {
+      const base = import.meta.env["VITE_SUPABASE_URL"] as string;
+      const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string;
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${base}/storage/v1/object/media/${path}`);
+      xhr.setRequestHeader("apikey", key);
+      xhr.setRequestHeader("Authorization", `Bearer ${key}`);
+      xhr.setRequestHeader("Content-Type", f.type || "application/octet-stream");
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 100));
+      };
+      xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error("Yükleme başarısız")));
+      xhr.onerror = () => reject(new Error("Yükleme başarısız: ağ hatası"));
+      xhr.send(f);
+    });
 
   useEffect(() => {
     if (!open) return;
@@ -49,17 +68,19 @@ export function AddMediaSheet({
       let finalUrl: string | null = url.trim() || null;
       let kind = finalUrl ? detectKind(finalUrl) : "link";
       if (mode === "file") {
-        if (!file) throw new Error("Bir video seç");
-        if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Video en fazla ${MAX_MB} MB olabilir`);
-        const ext = (file.name.split(".").pop() ?? "mp4").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "mp4";
-        storagePath = `${crypto.randomUUID()}.${ext.length < 2 ? "mp4" : ext}`;
-        const { error } = await supabase.storage.from("media").upload(storagePath, file, {
-          contentType: file.type || "video/mp4",
-          upsert: false,
-        });
-        if (error) throw new Error("Yükleme başarısız: " + error.message);
+        if (!file) throw new Error("Bir video veya fotoğraf seç");
+        if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Dosya en fazla ${MAX_MB} MB olabilir`);
+        const image = isImageFile(file);
+        const ext = (file.name.split(".").pop() ?? (image ? "jpg" : "mp4")).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || (image ? "jpg" : "mp4");
+        storagePath = `${crypto.randomUUID()}.${ext.length < 2 ? (image ? "jpg" : "mp4") : ext}`;
+        setProgress(0);
+        try {
+          await uploadWithProgress(storagePath, file);
+        } finally {
+          setProgress(null);
+        }
         finalUrl = null;
-        kind = "video";
+        kind = image ? "photo" : "video";
       }
       const { error } = await supabase.rpc("add_media", {
         p_title: title.trim(),
@@ -137,7 +158,7 @@ export function AddMediaSheet({
               <input
                 ref={fileRef}
                 type="file"
-                accept="video/*"
+                accept="image/*,video/*"
                 className="hidden"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
@@ -147,8 +168,20 @@ export function AddMediaSheet({
                 className="flex w-full flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-border p-5 text-sm text-muted-foreground hover:border-primary hover:text-primary"
               >
                 <Upload className="size-6" />
-                {file ? <span className="font-semibold text-foreground">{file.name}</span> : `Video seç (en fazla ${MAX_MB} MB)`}
+                {file ? (
+                  <span className="font-semibold text-foreground">{file.name}</span>
+                ) : (
+                  `Video veya fotoğraf seç (en fazla ${MAX_MB} MB)`
+                )}
               </button>
+              {progress !== null && (
+                <div className="mt-3">
+                  <div className="h-2 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-lime-gradient transition-all" style={{ width: `${progress}%` }} />
+                  </div>
+                  <p className="mt-1 text-center text-xs font-bold tabular text-muted-foreground">Yükleniyor… %{progress}</p>
+                </div>
+              )}
             </div>
           )}
 
@@ -170,7 +203,7 @@ export function AddMediaSheet({
           </div>
         </form>
         <SheetFooter className="p-4">
-          <Button variant="hero" size="xl" className="w-full" disabled={!valid || save.isPending} onClick={() => save.mutate()}>
+          <Button variant="hero" size="xl" className="w-full" disabled={!valid || save.isPending || progress !== null} onClick={() => save.mutate()}>
             {save.isPending && <Loader2 className="animate-spin" />} Paylaş
           </Button>
         </SheetFooter>

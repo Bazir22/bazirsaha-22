@@ -46,6 +46,27 @@ export type Database = {
           },
         ]
       }
+      manual_goals: {
+        Row: {
+          created_at: string
+          goals: number
+          id: string
+          player_name: string
+        }
+        Insert: {
+          created_at?: string
+          goals?: number
+          id?: string
+          player_name: string
+        }
+        Update: {
+          created_at?: string
+          goals?: number
+          id?: string
+          player_name?: string
+        }
+        Relationships: []
+      }
       match_finance: {
         Row: {
           fee_per_player: number

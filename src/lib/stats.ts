@@ -34,7 +34,8 @@ export function manOfTheMatch(rows: RatingRow[]): RatingRow | null {
 }
 
 export interface GoalRow {
-  match_id: string;
+  /** null = admin-added manual entry, not tied to a match */
+  match_id: string | null;
   player_name: string;
   goals: number;
 }
@@ -52,7 +53,7 @@ export function topScorers(rows: GoalRow[]): ScorerRow[] {
     const k = key(r.player_name);
     const cur = map.get(k) ?? { name: r.player_name, goals: 0, matches: new Set<string>() };
     cur.goals += r.goals;
-    cur.matches.add(r.match_id);
+    if (r.match_id) cur.matches.add(r.match_id);
     map.set(k, cur);
   }
   return [...map.values()]

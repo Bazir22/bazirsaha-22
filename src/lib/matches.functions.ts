@@ -24,7 +24,7 @@ function makePublicClient() {
   });
 }
 
-export type MediaKind = "youtube" | "instagram" | "video" | "link";
+export type MediaKind = "youtube" | "instagram" | "video" | "link" | "photo";
 export interface MediaItem {
   id: string;
   match_id: string | null;
@@ -127,14 +127,20 @@ export interface LeaderRow {
 
 export const getLeaderboards = createServerFn({ method: "GET" }).handler(async () => {
   const sb = makePublicClient();
-  const [g, r] = await Promise.all([
+  const [g, m, r] = await Promise.all([
     sb.from("goals").select("match_id, player_name, goals").limit(5000),
+    sb.from("manual_goals").select("player_name, goals").limit(1000),
     sb.rpc("rating_leaderboard"),
   ]);
   if (g.error) throw new Error(g.error.message);
+  if (m.error) throw new Error(m.error.message);
   if (r.error) throw new Error(r.error.message);
+  const goals: GoalRow[] = [
+    ...((g.data ?? []) as GoalRow[]),
+    ...(m.data ?? []).map((x) => ({ match_id: null, player_name: x.player_name, goals: x.goals })),
+  ];
   return {
-    goals: (g.data ?? []) as GoalRow[],
+    goals,
     ratings: ((r.data ?? []) as LeaderRow[]).map((x) => ({ ...x, avg_score: Number(x.avg_score) })),
   };
 });

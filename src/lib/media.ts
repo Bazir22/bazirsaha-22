@@ -33,5 +33,10 @@ export function detectKind(url: string): MediaKind {
   if (youtubeId(url)) return "youtube";
   if (instagramEmbed(url)) return "instagram";
   if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) return "video";
+  if (/\.(jpe?g|png|webp|gif|avif|heic)(\?|$)/i.test(url)) return "photo";
   return "link";
+}
+
+export function isImageFile(file: File): boolean {
+  return file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(file.name);
 }

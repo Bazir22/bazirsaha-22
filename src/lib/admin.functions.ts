@@ -264,3 +264,129 @@ export const adminDeleteMedia = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+const scorerName = z.string().trim().min(2).max(40);
+
+/**
+ * Set a player's season total on the top-scorers board. Goals already recorded
+ * on matches stay untouched; the difference goes into a manual entry.
+ */
+export const adminSetScorerGoals = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; name: string; total: number }) =>
+    z.object({ pin, name: scorerName, total: z.number().int().min(0).max(500) }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const key = data.name.toLocaleLowerCase("tr-TR");
+    const { data: rows, error: e1 } = await sb.from("goals").select("player_name, goals");
+    if (e1) throw new Error(e1.message);
+    const matchSum = (rows ?? [])
+      .filter((r) => r.player_name.toLocaleLowerCase("tr-TR") === key)
+      .reduce((s, r) => s + r.goals, 0);
+    const manual = data.total - matchSum;
+    if (manual < 0) {
+      throw new Error(`Bu oyuncunun maçlarda işlenmiş ${matchSum} golü var; toplam bunun altına düşemez. Önce maç sayfasındaki golleri düzenle.`);
+    }
+    const { data: existing, error: e2 } = await sb.from("manual_goals").select("id, player_name");
+    if (e2) throw new Error(e2.message);
+    const row = (existing ?? []).find((r) => r.player_name.toLocaleLowerCase("tr-TR") === key);
+    if (manual === 0) {
+      if (row) {
+        const { error } = await sb.from("manual_goals").delete().eq("id", row.id);
+        if (error) throw new Error(error.message);
+      }
+    } else if (row) {
+      const { error } = await sb.from("manual_goals").update({ goals: manual }).eq("id", row.id);
+      if (error) throw new Error(error.message);
+    } else {
+      const { error } = await sb.from("manual_goals").insert({ player_name: data.name, goals: manual });
+      if (error) throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
+/** Remove a player from the top-scorers board entirely (match goals + manual). */
+export const adminRemoveScorer = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; name: string }) => z.object({ pin, name: scorerName }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const key = data.name.toLocaleLowerCase("tr-TR");
+    const wipe = async (table: "goals" | "manual_goals") => {
+      const { data: rows, error } = await sb.from(table).select("id, player_name");
+      if (error) throw new Error(error.message);
+      const ids = (rows ?? []).filter((r) => r.player_name.toLocaleLowerCase("tr-TR") === key).map((r) => r.id);
+      if (ids.length) {
+        const { error: e2 } = await sb.from(table).delete().in("id", ids);
+        if (e2) throw new Error(e2.message);
+      }
+    };
+    await wipe("goals");
+    await wipe("manual_goals");
+    return { ok: true };
+  });
+
+export interface AdminRatingRow {
+  id: string;
+  rater_name: string;
+  ratee_name: string;
+  score: number;
+}
+
+/** Admin-only: who gave whom what score in a match. */
+export const adminListRatings = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string }) => z.object({ pin, matchId: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { data: rows, error } = await sb
+      .from("ratings")
+      .select("id, rater_name, ratee_name, score")
+      .eq("match_id", data.matchId)
+      .order("rater_name")
+      .order("ratee_name");
+    if (error) throw new Error(error.message);
+    return (rows ?? []) as AdminRatingRow[];
+  });
+
+export const adminUpdateRating = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; id: string; score: number }) =>
+    z.object({ pin, id: uuid, score: z.number().int().min(1).max(10) }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.from("ratings").update({ score: data.score }).eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminDeleteRating = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; id: string }) => z.object({ pin, id: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.from("ratings").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Wipe every vote a rater cast in a match, so they can vote again from any device. */
+export const adminResetRater = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string; rater: string }) =>
+    z.object({ pin, matchId: uuid, rater: scorerName }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const key = data.rater.toLocaleLowerCase("tr-TR");
+    const { data: rows, error } = await sb.from("ratings").select("id, rater_name").eq("match_id", data.matchId);
+    if (error) throw new Error(error.message);
+    const ids = (rows ?? []).filter((r) => r.rater_name.toLocaleLowerCase("tr-TR") === key).map((r) => r.id);
+    if (ids.length) {
+      const { error: e2 } = await sb.from("ratings").delete().in("id", ids);
+      if (e2) throw new Error(e2.message);
+    }
+    return { removed: ids.length };
+  });
