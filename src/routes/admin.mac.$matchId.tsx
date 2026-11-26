@@ -14,6 +14,7 @@ import { buildWhatsAppText } from "@/lib/whatsapp";
 import { ScoreEditor } from "@/components/halisaha/admin/ScoreEditor";
 import { GoalsEditor } from "@/components/halisaha/admin/GoalsEditor";
 import { PaymentsPanel } from "@/components/halisaha/admin/PaymentsPanel";
+import { RatingsPanel } from "@/components/halisaha/admin/RatingsPanel";
 import { WhatsAppShare } from "@/components/halisaha/WhatsAppShare";
 import { formatMatchDate, formatTime, initials } from "@/lib/format";
 import { AdminGate, useAdmin } from "@/components/halisaha/AdminGate";
@@ -438,6 +439,7 @@ function ManageMatch() {
       {renderGroup("Yedekler", lineup.bench, "bench")}
 
       <PaymentsPanel pin={pin} matchId={matchId} players={[...mainPlayers, ...lineup.bench]} onError={handleError} />
+      <RatingsPanel matchId={matchId} players={signups} />
     </main>
   );
 }

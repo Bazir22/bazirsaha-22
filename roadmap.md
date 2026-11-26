@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Brand everywhere as "BAZIRSAHA"
-- [x] Realistic formation on the pitch (7v7: 1 KL, 2 DF, 3 OS, 1 FV), goalkeeper centred in front of goal
-- [x] Tapping an empty "+" slot books exactly that position (no left-to-right filling)
-- [x] Main "Maça Katıl" form: required position dropdown (Kaleci, Defans, Orta Saha, Forvet)
+- [ ] Fotoğrafları galeride göster ve büyük görüntülemeyi bağla; yüklemeyi temizle.
+- [ ] Yönetici Gol Krallığı ve maç bazlı Puanlar ekranlarını tamamla.
+- [ ] Galeri, sıralamalar ve ana sayfa için canlı yenilemeyi bağla.
+- [ ] Testleri ve gerçek kullanım kontrollerini tamamla; değişiklikleri kaydet.

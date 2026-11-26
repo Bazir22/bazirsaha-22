@@ -46,6 +46,21 @@ export type Database = {
           },
         ]
       }
+      live_refresh_signals: {
+        Row: {
+          revision: string
+          topic: string
+        }
+        Insert: {
+          revision?: string
+          topic: string
+        }
+        Update: {
+          revision?: string
+          topic?: string
+        }
+        Relationships: []
+      }
       manual_goals: {
         Row: {
           created_at: string

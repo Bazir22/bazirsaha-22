@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { MediaItem } from "@/lib/matches.functions";
 import { instagramEmbed, youtubeId } from "@/lib/media";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export function MediaCard({ item, onDelete }: { item: MediaItem; onDelete?: (() => void) | undefined }) {
   const yt = item.kind === "youtube" && item.url ? youtubeId(item.url) : null;
@@ -20,9 +21,20 @@ export function MediaCard({ item, onDelete }: { item: MediaItem; onDelete?: (() 
             allowFullScreen
           />
         ) : ig ? (
-                  ) : item.kind === "photo" && item.url ? (
-          <img src={item.url} alt={item.title} loading="lazy" className="max-h-[480px] w-full object-contain" />
           <iframe className="h-[560px] w-full" src={ig} title={item.title} loading="lazy" allowFullScreen />
+        ) : item.kind === "photo" && item.url ? (
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" className="h-auto w-full rounded-none p-0" aria-label={`${item.title} fotoğrafını büyüt`}>
+                <img src={item.url} alt={item.title} loading="lazy" className="max-h-[480px] w-full object-contain" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[94dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto p-3 pt-10">
+              <DialogTitle className="break-words pr-8">{item.title}</DialogTitle>
+              <DialogDescription className="sr-only">Fotoğrafın büyük görünümü</DialogDescription>
+              <img src={item.url} alt={item.title} className="max-h-[75dvh] w-full object-contain" />
+            </DialogContent>
+          </Dialog>
         ) : item.kind === "video" && item.url ? (
           <video className="aspect-video w-full bg-scoreboard" src={item.url} controls preload="metadata" playsInline />
         ) : (

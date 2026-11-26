@@ -24,7 +24,7 @@ export const Route = createFileRoute("/gol-kralligi")({
 
 function TopScorersPage() {
   const { data } = useSuspenseQuery(leaderboardsQuery());
-  useLiveTables(["goals"], ["leaderboards"]);
+  useLiveTables(["goals", "manual_goals"], ["leaderboards"]);
   const rows = topScorers(data.goals);
   const [first, second, third] = rows;
   const podium = [second, first, third];

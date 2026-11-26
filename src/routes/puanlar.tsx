@@ -4,6 +4,7 @@ import { Crown, Star } from "lucide-react";
 import { leaderboardsQuery } from "@/lib/queries";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useLiveTables } from "@/hooks/use-live";
 
 export const Route = createFileRoute("/puanlar")({
   head: () => ({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/puanlar")({
 
 function RatingsPage() {
   const { data } = useSuspenseQuery(leaderboardsQuery());
+  useLiveTables(["ratings", "matches"], ["leaderboards"]);
   const rows = data.ratings;
   const topMotm = Math.max(0, ...rows.map((r) => r.motm));
 

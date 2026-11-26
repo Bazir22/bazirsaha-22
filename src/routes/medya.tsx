@@ -16,9 +16,9 @@ export const Route = createFileRoute("/medya")({
   head: () => ({
     meta: [
       { title: "Medya / Goller — BAZIRSAHA" },
-      { name: "description", content: "Halı sahadaki en güzel goller ve anlar: YouTube, Instagram linkleri ve yüklenen videolar." },
+      { name: "description", content: "Halı sahadaki en güzel goller ve anlar: fotoğraflar, videolar, YouTube ve Instagram bağlantıları." },
       { property: "og:title", content: "Medya / Goller — BAZIRSAHA" },
-      { property: "og:description", content: "Halı sahadaki en güzel goller ve anlar: YouTube, Instagram linkleri ve yüklenen videolar." },
+      { property: "og:description", content: "Halı sahadaki en güzel goller ve anlar: fotoğraflar, videolar, YouTube ve Instagram bağlantıları." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -57,8 +57,8 @@ function MediaPage() {
           className="w-full rounded-3xl border border-dashed border-border p-10 text-center transition-colors hover:border-primary"
         >
           <Clapperboard className="mx-auto size-8 text-muted-foreground" />
-          <p className="mt-3 font-display text-xl font-bold uppercase">Henüz video yok</p>
-          <p className="mt-1 text-sm text-muted-foreground">Haftanın golünü ilk sen paylaş: YouTube / Instagram linki ya da video dosyası.</p>
+          <p className="mt-3 font-display text-xl font-bold uppercase">Henüz paylaşım yok</p>
+          <p className="mt-1 text-sm text-muted-foreground">Fotoğraflar ve maçın golleri.</p>
         </button>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -69,7 +69,7 @@ function MediaPage() {
               onDelete={
                 pin
                   ? async () => {
-                      if (!confirm("Bu video silinsin mi?")) return;
+                      if (!confirm("Bu paylaşım silinsin mi?")) return;
                       try {
                         await remove({ data: { pin, id: m.id } });
                         toast("Silindi");

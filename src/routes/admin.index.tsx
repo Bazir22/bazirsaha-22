@@ -74,6 +74,11 @@ function Dashboard() {
         <AdminLogoutButton />
       </div>
 
+      <nav className="flex flex-wrap gap-2" aria-label="Yönetici bölümleri">
+        <Button asChild variant="secondary"><Link to="/admin/gol-kralligi">Gol Krallığı</Link></Button>
+        <Button asChild variant="secondary"><Link to="/admin/puanlar">Puanlar</Link></Button>
+      </nav>
+
       <section className="overflow-hidden rounded-3xl border border-border bg-card-gradient shadow-card">
         <button
           type="button"

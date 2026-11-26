@@ -2,57 +2,52 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-/**
- * Refetch match data whenever anyone joins/leaves or the admin edits it.
- * Signups are not readable directly; roster changes bump matches.roster_updated_at instead.
- */
-export function useLiveMatch(matchId: string) {
+/** Data-free statement signals include deletions without exposing private rows. */
+function useRefreshSignals(tables: string[], queryKeys: string[][]) {
   const qc = useQueryClient();
+  const topics = [...new Set(tables)].sort().join(",");
+  const keys = JSON.stringify(queryKeys);
   useEffect(() => {
+    const targets = JSON.parse(keys) as string[][];
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let subscribed = false;
+    let disposed = false;
     const refresh = () => {
-      qc.invalidateQueries({ queryKey: ["match", matchId] });
-      qc.invalidateQueries({ queryKey: ["matches"] });
+      if (disposed || timer !== undefined) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        for (const queryKey of targets) void qc.invalidateQueries({ queryKey });
+      }, 200);
     };
+    const filter = { schema: "public", table: "live_refresh_signals", filter: `topic=in.(${topics})` };
     const channel = supabase
-      .channel(`match-${matchId}-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "goals" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "media" }, refresh)
-      .on("postgres_changes", { event: "*", schema: "public", table: "matches", filter: `id=eq.${matchId}` }, refresh)
-      .subscribe();
+      .channel(`refresh-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { ...filter, event: "INSERT" }, refresh)
+      .on("postgres_changes", { ...filter, event: "UPDATE" }, refresh)
+      .subscribe((status) => {
+        if (status !== "SUBSCRIBED") return;
+        if (subscribed || targets.some((queryKey) => {
+          const state = qc.getQueryState(queryKey);
+          return state && state.fetchStatus !== "fetching" && Date.now() - state.dataUpdatedAt > 10_000;
+        })) refresh();
+        subscribed = true;
+      });
     return () => {
-      supabase.removeChannel(channel);
+      disposed = true;
+      if (timer !== undefined) clearTimeout(timer);
+      void supabase.removeChannel(channel);
     };
-  }, [matchId, qc]);
+  }, [qc, topics, keys]);
+}
+
+export function useLiveMatch(matchId: string) {
+  useRefreshSignals(["matches", "goals", "media", "ratings"], [["match", matchId], ["matches"], ["leaderboards"], ["admin-ratings", matchId]]);
 }
 
 export function useLiveMatches() {
-  const qc = useQueryClient();
-  useEffect(() => {
-    const refresh = () => qc.invalidateQueries({ queryKey: ["matches"] });
-    const channel = supabase
-      .channel(`matches-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "matches" }, refresh)
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [qc]);
+  useRefreshSignals(["matches", "goals", "manual_goals", "ratings"], [["matches"], ["match"], ["leaderboards"]]);
 }
 
-/** Generic live refresh for leaderboards / media pages. */
 export function useLiveTables(tables: string[], queryKey: string[]) {
-  const qc = useQueryClient();
-  const tablesKey = tables.join(",");
-  const qk = queryKey.join(",");
-  useEffect(() => {
-    const refresh = () => qc.invalidateQueries({ queryKey: qk.split(",") });
-    let channel = supabase.channel(`live-${qk}-${Math.random().toString(36).slice(2)}`);
-    for (const t of tablesKey.split(",")) {
-      channel = channel.on("postgres_changes", { event: "*", schema: "public", table: t }, refresh);
-    }
-    channel.subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [tablesKey, qk, qc]);
+  useRefreshSignals(tables, [queryKey]);
 }

@@ -43,7 +43,7 @@ export function AddMediaSheet({
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `${base}/storage/v1/object/media/${path}`);
       xhr.setRequestHeader("apikey", key);
-      xhr.setRequestHeader("Authorization", `Bearer ${key}`);
+      if (!key.startsWith("sb_")) xhr.setRequestHeader("Authorization", `Bearer ${key}`);
       xhr.setRequestHeader("Content-Type", f.type || "application/octet-stream");
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 100));
@@ -58,6 +58,8 @@ export function AddMediaSheet({
     setTitle("");
     setUrl("");
     setFile(null);
+    setProgress(null);
+    if (fileRef.current) fileRef.current.value = "";
     setBy(getLastName());
     setMatchId(defaultMatchId ?? "");
   }, [open, defaultMatchId]);
@@ -105,7 +107,7 @@ export function AddMediaSheet({
   const valid = title.trim().length > 0 && (mode === "file" ? !!file : /^https:\/\//.test(url.trim()));
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={(next) => { if (!save.isPending) onOpenChange(next); }}>
       <SheetContent
         side="bottom"
         className="mx-auto flex max-h-[92dvh] max-w-lg flex-col gap-0 rounded-t-3xl border-border bg-popover p-0 pb-[env(safe-area-inset-bottom)]"
@@ -113,7 +115,7 @@ export function AddMediaSheet({
         <div aria-hidden className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-muted" />
         <SheetHeader className="p-4 text-left">
           <SheetTitle className="font-display text-2xl font-bold uppercase tracking-wide">Gol / Video / Foto Paylaş</SheetTitle>
-          <SheetDescription>YouTube, Instagram linki yapıştır ya da telefondan video yükle.</SheetDescription>
+          <SheetDescription>YouTube / Instagram bağlantısı, video veya fotoğraf.</SheetDescription>
         </SheetHeader>
         <form
           className="space-y-4 overflow-y-auto px-4"
@@ -129,9 +131,11 @@ export function AddMediaSheet({
                 ["file", "Dosya yükle", Upload],
               ] as const
             ).map(([m, label, Icon]) => (
-              <button
+              <Button
                 key={m}
                 type="button"
+                variant="ghost"
+                disabled={save.isPending}
                 onClick={() => setMode(m)}
                 className={cn(
                   "flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-semibold transition-colors",
@@ -139,7 +143,7 @@ export function AddMediaSheet({
                 )}
               >
                 <Icon className="size-4" /> {label}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -158,25 +162,27 @@ export function AddMediaSheet({
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/*,video/*"
+                accept="image/jpeg,image/png,image/webp,video/*,.jpg,.jpeg,.png,.webp"
                 className="hidden"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                disabled={save.isPending}
                 onClick={() => fileRef.current?.click()}
-                className="flex w-full flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-border p-5 text-sm text-muted-foreground hover:border-primary hover:text-primary"
+                className="flex h-auto w-full flex-col items-center gap-1 whitespace-normal rounded-2xl border-2 border-dashed border-border p-5 text-sm text-muted-foreground hover:border-primary hover:text-primary"
               >
                 <Upload className="size-6" />
                 {file ? (
-                  <span className="font-semibold text-foreground">{file.name}</span>
+                  <span className="max-w-full break-all font-semibold text-foreground">{file.name}</span>
                 ) : (
                   `Video veya fotoğraf seç (en fazla ${MAX_MB} MB)`
                 )}
-              </button>
+              </Button>
               {progress !== null && (
                 <div className="mt-3">
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
+                  <div role="progressbar" aria-label="Dosya yükleniyor" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-2 overflow-hidden rounded-full bg-muted">
                     <div className="h-full rounded-full bg-lime-gradient transition-all" style={{ width: `${progress}%` }} />
                   </div>
                   <p className="mt-1 text-center text-xs font-bold tabular text-muted-foreground">Yükleniyor… %{progress}</p>

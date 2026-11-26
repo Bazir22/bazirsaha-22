@@ -41,3 +41,5 @@ use the editor.
 - Uploaded clips go to the private `media` storage bucket and are served via signed URLs from `listMedia`/`getMatch`. Why: public buckets are blocked for this workspace.
 - Public reads go through server functions with a publishable client (`src/lib/matches.functions.ts`) + route loaders; realtime subscriptions only invalidate React Query caches. Why: SSR-safe data with live updates.
 - `signups` has no public read policy: rosters come from `match_signups(match_id)` and counts from `match_signup_counts()`; roster changes bump `matches.roster_updated_at` so realtime on `matches` drives live refresh. Why: the full sign-up table must not be dumpable through the public API.
+- Live views subscribe only to data-free `live_refresh_signals` topics with debounced cache invalidation and reconnect refresh; statement triggers cover inserts, updates and deletes. Why: keep private ratings private and avoid broadcasting full rows or missing deletions.
+- Admin scorer and rating screens use PIN-checked server functions; rating detail queries are ephemeral and mounted only inside `AdminGate`. Why: individual votes must not enter public page data.
