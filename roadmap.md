@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Fotoğrafları galeride göster ve büyük görüntülemeyi bağla; yüklemeyi temizle.
-- [ ] Yönetici Gol Krallığı ve maç bazlı Puanlar ekranlarını tamamla.
-- [ ] Galeri, sıralamalar ve ana sayfa için canlı yenilemeyi bağla.
-- [ ] Testleri ve gerçek kullanım kontrollerini tamamla; değişiklikleri kaydet.
+- [x] Fotoğrafları galeride göster ve büyük görüntülemeyi bağla; yüklemeyi temizle.
+- [x] Yönetici Gol Krallığı ve maç bazlı Puanlar ekranlarını tamamla.
+- [x] Galeri, sıralamalar ve ana sayfa için canlı yenilemeyi bağla.
+- [x] Fotoğraf yüklemesindeki "Geçersiz tür" hatasını düzelt ve gerçek fotoğrafla doğrula.
+- [x] Testleri ve gerçek kullanım kontrollerini tamamla; değişiklikleri kaydet.

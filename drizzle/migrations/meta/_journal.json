@@ -36,6 +36,13 @@
       "when": 1795669826021,
       "tag": "0004_live_gallery_and_leaderboard_signals",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795756122917,
+      "tag": "0005_allow_photo_media_uploads",
+      "breakpoints": true
     }
   ]
 }
