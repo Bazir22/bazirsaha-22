@@ -43,7 +43,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   },
 }));
 
-import { adminDeleteRating, adminListRatings, adminRemoveScorer, adminResetRater, adminSetScorerGoals, adminUpdateRating } from "./admin.functions";
+import { adminDeleteRating, adminListRatings, adminRemoveScorer, adminResetRater, adminSetScorerGoals, adminUpdateRating, adminUpdateSignup } from "./admin.functions";
 import { topScorers } from "./stats";
 
 const pin = "unit-test-pin";
@@ -54,6 +54,7 @@ beforeEach(() => {
   vi.stubEnv("ADMIN_PIN", pin);
   state.touched = [];
   state.tables = {
+    signups: [{ id: voteId, match_id: matchId, player_name: "Ali", avatar_path: null }],
     goals: [{ id: "g1", match_id: matchId, player_name: "Ali", goals: 2 }],
     manual_goals: [{ id: "g2", player_name: "Ali", goals: 1 }],
     ratings: [
@@ -74,6 +75,16 @@ describe("PIN-protected scorer and rating actions", () => {
     await expect(adminSetScorerGoals({ data: { pin: "wrong", name: "Ali", total: 3 } })).rejects.toThrow("Hatalı");
     await expect(adminRemoveScorer({ data: { pin: "wrong", name: "Ali" } })).rejects.toThrow("Hatalı");
     expect(state.touched).toEqual([]);
+  });
+  it("rejects signup name and photo changes with a wrong PIN", async () => {
+    await expect(adminUpdateSignup({ data: { pin: "wrong", signupId: voteId, name: "Berat" } })).rejects.toThrow("Hatalı");
+    expect(state.touched).toEqual([]);
+  });
+  it("renames only the selected signup and stores a valid profile photo path", async () => {
+    const avatarPath = `avatars/${voteId}-f2000000-0000-4000-8000-000000000001.png`;
+    await adminUpdateSignup({ data: { pin, signupId: voteId, name: "Berat Azır", avatarPath } });
+    expect(state.tables["signups"]?.[0]?.["player_name"]).toBe("Berat Azır");
+    expect(state.tables["signups"]?.[0]?.["avatar_path"]).toBe(avatarPath);
   });
   it("lists votes only for the selected match", async () => {
     const rows = await adminListRatings({ data: { pin, matchId } });

@@ -119,8 +119,42 @@ export const adminRemoveSignup = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     assertPin(data.pin, process.env["ADMIN_PIN"]);
     const sb = await admin();
+    const { data: current, error: readError } = await sb.from("signups").select("avatar_path").eq("id", data.signupId).maybeSingle();
+    if (readError) throw new Error(readError.message);
     const { error } = await sb.rpc("admin_remove_signup", { p_signup_id: data.signupId });
     if (error) throw new Error(error.message);
+    if (current?.avatar_path?.startsWith("avatars/")) await sb.storage.from("media").remove([current.avatar_path]);
+    return { ok: true };
+  });
+
+export const adminUpdateSignup = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; signupId: string; name: string; avatarPath?: string | null }) =>
+    z.object({
+      pin,
+      signupId: uuid,
+      name: z.string().trim().min(2).max(40),
+      avatarPath: z.string().regex(/^avatars\/[0-9a-f-]{36}-[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/).nullable().optional(),
+    }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const patch: TablesUpdate<"signups"> = { player_name: data.name };
+    let previousPath: string | null = null;
+    if (data.avatarPath !== undefined) {
+      const { data: current, error } = await sb.from("signups").select("avatar_path").eq("id", data.signupId).maybeSingle();
+      if (error) throw new Error(error.message);
+      previousPath = current?.avatar_path ?? null;
+      patch.avatar_path = data.avatarPath;
+    }
+    const { error } = await sb.from("signups").update(patch).eq("id", data.signupId);
+    if (error) {
+      if (data.avatarPath) await sb.storage.from("media").remove([data.avatarPath]);
+      throw new Error(error.message);
+    }
+    if (previousPath && previousPath !== data.avatarPath && previousPath.startsWith("avatars/")) {
+      await sb.storage.from("media").remove([previousPath]);
+    }
     return { ok: true };
   });
 

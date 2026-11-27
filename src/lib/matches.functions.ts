@@ -38,9 +38,7 @@ export interface MediaItem {
 
 type MediaRow = Database["public"]["Tables"]["media"]["Row"] & { matches?: { title: string } | null };
 
-/** Uploaded clips live in a private bucket; hand out long-lived signed links for viewing. */
-async function withPlayableUrls(rows: MediaRow[]): Promise<MediaItem[]> {
-  const paths = rows.map((r) => r.storage_path).filter((p): p is string => !!p);
+async function signPrivatePaths(paths: string[]) {
   const signed = new Map<string, string>();
   if (paths.length) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -51,6 +49,13 @@ async function withPlayableUrls(rows: MediaRow[]): Promise<MediaItem[]> {
       if (d.path && d.signedUrl) signed.set(d.path, d.signedUrl.replace(serverBase, browserBase));
     }
   }
+  return signed;
+}
+
+/** Uploaded clips live in a private bucket; hand out long-lived signed links for viewing. */
+async function withPlayableUrls(rows: MediaRow[]): Promise<MediaItem[]> {
+  const paths = rows.map((r) => r.storage_path).filter((p): p is string => !!p);
+  const signed = await signPrivatePaths(paths);
   return rows.map((r) => ({
     id: r.id,
     match_id: r.match_id,
@@ -60,6 +65,23 @@ async function withPlayableUrls(rows: MediaRow[]): Promise<MediaItem[]> {
     added_by: r.added_by,
     created_at: r.created_at,
     match_title: r.matches?.title ?? null,
+  }));
+}
+
+type SignupWithPath = Signup & { avatar_path: string | null };
+async function withAvatarUrls(rows: SignupWithPath[]): Promise<Signup[]> {
+  const paths = rows.map((r) => r.avatar_path).filter((p): p is string => !!p);
+  const signed = await signPrivatePaths(paths);
+  return rows.map((r) => ({
+    id: r.id,
+    match_id: r.match_id,
+    player_name: r.player_name,
+    team: r.team,
+    position: r.position,
+    slot: r.slot,
+    is_substitute: r.is_substitute,
+    created_at: r.created_at,
+    avatar_url: r.avatar_path ? (signed.get(r.avatar_path) ?? null) : null,
   }));
 }
 
@@ -102,7 +124,7 @@ export const getMatch = createServerFn({ method: "GET" })
     if (!m.data) throw notFound();
     return {
       match: m.data as Match,
-      signups: (s.data ?? []) as Signup[],
+      signups: await withAvatarUrls((s.data ?? []) as SignupWithPath[]),
       goals: (g.data ?? []) as GoalRow[],
       ratings: ((r.data ?? []) as RatingRow[]).map((x) => ({ ...x, avg_score: Number(x.avg_score) })),
       voters: ((v.data ?? []) as { rater_name: string }[]).map((x) => x.rater_name),

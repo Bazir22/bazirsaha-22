@@ -5,3 +5,5 @@
 - [x] Galeri, sıralamalar ve ana sayfa için canlı yenilemeyi bağla.
 - [x] Fotoğraf yüklemesindeki "Geçersiz tür" hatasını düzelt ve gerçek fotoğrafla doğrula.
 - [x] Testleri ve gerçek kullanım kontrollerini tamamla; değişiklikleri kaydet.
+- [x] Yönetici kadrosunda kişi adını düzenleme.
+- [x] Kişiye tıklayarak profil fotoğrafı yükleme ve kadroda gösterme.

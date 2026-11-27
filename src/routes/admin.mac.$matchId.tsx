@@ -15,6 +15,7 @@ import { ScoreEditor } from "@/components/halisaha/admin/ScoreEditor";
 import { GoalsEditor } from "@/components/halisaha/admin/GoalsEditor";
 import { PaymentsPanel } from "@/components/halisaha/admin/PaymentsPanel";
 import { RatingsPanel } from "@/components/halisaha/admin/RatingsPanel";
+import { SignupProfileEditor } from "@/components/halisaha/admin/SignupProfileEditor";
 import { WhatsAppShare } from "@/components/halisaha/WhatsAppShare";
 import { formatMatchDate, formatTime, initials } from "@/lib/format";
 import { AdminGate, useAdmin } from "@/components/halisaha/AdminGate";
@@ -123,6 +124,7 @@ function ManageMatch() {
   const [name, setName] = useState("");
   const [team, setTeam] = useState<Team>("blue");
   const [adding, setAdding] = useState(false);
+  const [profileSignup, setProfileSignup] = useState<Signup | null>(null);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["match", matchId] });
@@ -186,22 +188,24 @@ function ManageMatch() {
   const renderRow = (s: Signup, i: number, tone: "blue" | "red" | "bench") => (
     <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-muted/50 py-1.5 pl-2 pr-1">
       <span className="w-5 text-center text-xs font-bold text-muted-foreground tabular">{i + 1}</span>
-      <span
-        className={cn(
-          "grid size-8 place-items-center rounded-full font-display text-sm font-bold",
-          tone === "blue" && "bg-team-blue text-team-blue-foreground",
-          tone === "red" && "bg-team-red text-team-red-foreground",
-          tone === "bench" && "bg-secondary",
-        )}
-      >
-        {initials(s.player_name)}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">{s.player_name}</span>
-        {!s.is_substitute && slotLabel(lineup.perTeam, s.slot) && (
-          <span className="block text-[11px] text-muted-foreground">{slotLabel(lineup.perTeam, s.slot)}</span>
-        )}
-      </span>
+      <Button type="button" variant="ghost" onClick={() => setProfileSignup(s)} aria-label={`${s.player_name} profilini düzenle`} className="h-auto min-w-0 flex-1 justify-start gap-3 rounded-xl px-1 py-1 text-left">
+        <span
+          className={cn(
+            "grid size-8 shrink-0 place-items-center overflow-hidden rounded-full font-display text-sm font-bold",
+            tone === "blue" && "bg-team-blue text-team-blue-foreground",
+            tone === "red" && "bg-team-red text-team-red-foreground",
+            tone === "bench" && "bg-secondary",
+          )}
+        >
+          {s.avatar_url ? <img src={s.avatar_url} alt="" className="size-full object-cover" /> : initials(s.player_name)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{s.player_name}</span>
+          {!s.is_substitute && slotLabel(lineup.perTeam, s.slot) && (
+            <span className="block text-[11px] font-normal text-muted-foreground">{slotLabel(lineup.perTeam, s.slot)}</span>
+          )}
+        </span>
+      </Button>
       {s.position ? (
         <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-bold text-primary">{POSITION_SHORT[s.position]}</span>
       ) : (
@@ -440,6 +444,15 @@ function ManageMatch() {
 
       <PaymentsPanel pin={pin} matchId={matchId} players={[...mainPlayers, ...lineup.bench]} onError={handleError} />
       <RatingsPanel matchId={matchId} players={signups} />
+      {profileSignup && (
+        <SignupProfileEditor
+          signup={profileSignup}
+          pin={pin}
+          onSaved={refresh}
+          onError={handleError}
+          onClose={() => setProfileSignup(null)}
+        />
+      )}
     </main>
   );
 }

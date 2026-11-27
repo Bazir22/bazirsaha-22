@@ -304,6 +304,7 @@ export type Database = {
       }
       signups: {
         Row: {
+          avatar_path: string | null
           created_at: string
           id: string
           is_substitute: boolean
@@ -314,6 +315,7 @@ export type Database = {
           team: string | null
         }
         Insert: {
+          avatar_path?: string | null
           created_at?: string
           id?: string
           is_substitute?: boolean
@@ -324,6 +326,7 @@ export type Database = {
           team?: string | null
         }
         Update: {
+          avatar_path?: string | null
           created_at?: string
           id?: string
           is_substitute?: boolean
@@ -362,6 +365,7 @@ export type Database = {
           p_team: string
         }
         Returns: {
+          avatar_path: string | null
           created_at: string
           id: string
           is_substitute: boolean
@@ -413,6 +417,7 @@ export type Database = {
           p_team: string
         }
         Returns: {
+          avatar_path: string | null
           created_at: string
           id: string
           is_substitute: boolean
@@ -454,6 +459,7 @@ export type Database = {
           p_token: string
         }
         Returns: {
+          avatar_path: string | null
           created_at: string
           id: string
           is_substitute: boolean
@@ -499,6 +505,7 @@ export type Database = {
       match_signups: {
         Args: { p_match_id: string }
         Returns: {
+          avatar_path: string
           created_at: string
           id: string
           is_substitute: boolean

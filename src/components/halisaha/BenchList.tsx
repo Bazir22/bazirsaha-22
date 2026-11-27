@@ -28,8 +28,8 @@ export function BenchList({ bench, mine }: { bench: Signup[]; mine: Set<string> 
               )}
             >
               <span className="w-5 text-center font-display text-lg font-bold text-warning tabular">{i + 1}</span>
-              <span className="grid size-9 place-items-center rounded-full bg-secondary font-display text-sm font-bold">
-                {initials(s.player_name)}
+              <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-secondary font-display text-sm font-bold">
+                {s.avatar_url ? <img src={s.avatar_url} alt="" className="size-full object-cover" /> : initials(s.player_name)}
               </span>
               <span className="flex-1 truncate font-semibold">{s.player_name}</span>
               {mine.has(s.id) && (

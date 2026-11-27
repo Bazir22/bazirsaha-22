@@ -43,6 +43,13 @@
       "when": 1795756122917,
       "tag": "0005_allow_photo_media_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795756596349,
+      "tag": "0006_add_signup_profile_photos",
+      "breakpoints": true
     }
   ]
 }
