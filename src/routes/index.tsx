@@ -14,8 +14,10 @@ import { Button } from "@/components/ui/button";
 import { formatMatchDate, formatTime } from "@/lib/format";
 import { todayIstanbul } from "@/lib/today";
 import type { MatchSummary } from "@/lib/matches.functions";
+import { MatchWeather } from "@/components/halisaha/MatchWeather";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { weather?: string } => typeof search["weather"] === "string" ? { weather: search["weather"] } : {},
   head: () => ({
     meta: [
       { title: "BAZIRSAHA — Maçlar, Skorlar ve Kadrolar" },
@@ -150,6 +152,7 @@ function Index() {
 }
 
 function FeaturedMatch({ match }: { match: MatchSummary }) {
+  const { weather } = Route.useSearch();
   const free = Math.max(0, match.capacity - match.main_count);
   const pct = Math.min(100, (match.main_count / match.capacity) * 100);
   return (
@@ -179,6 +182,7 @@ function FeaturedMatch({ match }: { match: MatchSummary }) {
           </span>
         </div>
 
+        <MatchWeather date={match.match_date} time={match.match_time} fieldName={match.field_name} preview={weather ?? ""} />
         <LiveCountdown date={match.match_date} time={match.match_time} className="mt-4" />
 
         <div className="mt-5 flex items-end justify-between">
