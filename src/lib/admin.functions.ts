@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { TablesUpdate } from "@/integrations/supabase/types";
 import type { Position } from "@/lib/lineup";
 import { goalsAllowed } from "@/lib/stats";
+import type { RosterExpected, RosterTarget } from "@/lib/manual-roster";
 
 // Admin actions are guarded by a shared PIN kept in the ADMIN_PIN secret.
 // Every call re-checks it on the server; the browser only remembers what the admin typed.
@@ -166,6 +167,39 @@ export const adminMoveSignup = createServerFn({ method: "POST" })
     assertPin(data.pin, process.env["ADMIN_PIN"]);
     const sb = await admin();
     const { error } = await sb.rpc("admin_move_signup", { p_signup_id: data.signupId, p_target: data.target });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminPlaceSignup = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string; signupId: string; target: RosterTarget; expected: RosterExpected }) =>
+    z.object({
+      pin, matchId: uuid, signupId: uuid,
+      target: z.discriminatedUnion("team", [
+        z.object({ team: z.literal("bench"), slot: z.null() }),
+        z.object({ team: z.literal("blue"), slot: z.number().int().min(0).max(19) }),
+        z.object({ team: z.literal("red"), slot: z.number().int().min(0).max(19) }),
+      ]),
+      expected: z.object({ team: z.enum(["blue", "red"]).nullable(), slot: z.number().int().nullable(), bench: z.boolean(), occupant: uuid.nullable() }),
+    }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.rpc("admin_place_signup", {
+      p_match_id: data.matchId, p_signup_id: data.signupId, p_target: data.target.team,
+      p_slot: data.target.slot as number, p_expected: data.expected,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminBenchAll = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string }) => z.object({ pin, matchId: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.rpc("admin_bench_all", { p_match_id: data.matchId });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

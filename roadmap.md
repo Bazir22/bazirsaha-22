@@ -9,3 +9,6 @@
 - [x] Kişiye tıklayarak profil fotoğrafı yükleme ve kadroda gösterme.
 - [x] Sıradaki maç için saatlik hava şeridi, animasyonlu pencere ve deneme temalarını ekle.
 - [x] Hava seçim kurallarını test et ve masaüstü/mobil kullanımını doğrula.
+- [ ] Yönetici için dokunmatik sürükle-bırak kadro ekranı ve atomik yer değiştirme kaydı.
+- [ ] Herkesi yedeğe alma, otomatik dengelemeyi engelleme ve hata durumunda geri dönüş testleri.
+- [ ] Gerçek yönetici kullanımı, mobil kontrol ve değişiklikleri kaydetme.

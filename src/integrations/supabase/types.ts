@@ -22,6 +22,7 @@ export type Database = {
           match_id: string
           player_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           goals: number
@@ -51,6 +52,7 @@ export type Database = {
           revision: string
           topic: string
         }
+        ComputedFields: never
         Insert: {
           revision?: string
           topic: string
@@ -68,6 +70,7 @@ export type Database = {
           id: string
           player_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           goals?: number
@@ -87,6 +90,7 @@ export type Database = {
           fee_per_player: number
           match_id: string
         }
+        ComputedFields: never
         Insert: {
           fee_per_player?: number
           match_id: string
@@ -114,6 +118,7 @@ export type Database = {
           id: string
           is_open: boolean
           location: string | null
+          manual_roster: boolean
           match_date: string
           match_time: string
           notes: string | null
@@ -121,6 +126,7 @@ export type Database = {
           roster_updated_at: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           blue_score?: number | null
           capacity?: number
@@ -129,6 +135,7 @@ export type Database = {
           id?: string
           is_open?: boolean
           location?: string | null
+          manual_roster?: boolean
           match_date: string
           match_time: string
           notes?: string | null
@@ -144,6 +151,7 @@ export type Database = {
           id?: string
           is_open?: boolean
           location?: string | null
+          manual_roster?: boolean
           match_date?: string
           match_time?: string
           notes?: string | null
@@ -164,6 +172,7 @@ export type Database = {
           title: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           created_at?: string
@@ -201,6 +210,7 @@ export type Database = {
           name: string
           position: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -225,6 +235,7 @@ export type Database = {
           rater_token: string
           score: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -259,6 +270,7 @@ export type Database = {
           signup_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           paid?: boolean
           signup_id: string
@@ -284,6 +296,7 @@ export type Database = {
           signup_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           signup_id: string
           token: string
@@ -314,6 +327,7 @@ export type Database = {
           slot: number | null
           team: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           created_at?: string
@@ -434,8 +448,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_bench_all: { Args: { p_match_id: string }; Returns: undefined }
       admin_move_signup: {
         Args: { p_signup_id: string; p_target: string }
+        Returns: undefined
+      }
+      admin_place_signup: {
+        Args: {
+          p_expected: Json
+          p_match_id: string
+          p_signup_id: string
+          p_slot: number
+          p_target: string
+        }
         Returns: undefined
       }
       admin_rebalance: { Args: { p_match_id: string }; Returns: undefined }
@@ -495,7 +520,7 @@ export type Database = {
         }[]
       }
       match_signup_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bench_count: number
           main_count: number
@@ -517,7 +542,7 @@ export type Database = {
         }[]
       }
       rating_leaderboard: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avg_score: number
           matches: number

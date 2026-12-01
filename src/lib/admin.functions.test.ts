@@ -43,7 +43,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   },
 }));
 
-import { adminDeleteRating, adminListRatings, adminRemoveScorer, adminResetRater, adminSetScorerGoals, adminUpdateRating, adminUpdateSignup } from "./admin.functions";
+import { adminBenchAll, adminPlaceSignup, adminDeleteRating, adminListRatings, adminRemoveScorer, adminResetRater, adminSetScorerGoals, adminUpdateRating, adminUpdateSignup } from "./admin.functions";
 import { topScorers } from "./stats";
 
 const pin = "unit-test-pin";
@@ -67,6 +67,11 @@ beforeEach(() => {
 });
 
 describe("PIN-protected scorer and rating actions", () => {
+  it("rejects manual roster moves and bench-all before accessing data with a wrong PIN", async () => {
+    await expect(adminPlaceSignup({ data: { pin: "wrong", matchId, signupId: voteId, target: { team: "red", slot: 1 }, expected: { team: "blue", slot: 1, bench: false, occupant: null } } })).rejects.toThrow("Hatalı");
+    await expect(adminBenchAll({ data: { pin: "wrong", matchId } })).rejects.toThrow("Hatalı");
+    expect(state.touched).toEqual([]);
+  });
   it("rejects every added admin action before accessing private data with a wrong PIN", async () => {
     await expect(adminListRatings({ data: { pin: "wrong", matchId } })).rejects.toThrow("Hatalı");
     await expect(adminUpdateRating({ data: { pin: "wrong", id: voteId, score: 8 } })).rejects.toThrow("Hatalı");
