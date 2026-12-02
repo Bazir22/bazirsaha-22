@@ -17,7 +17,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { playersQuery } from "@/lib/queries";
 import { addMySignup, getDeviceToken, setLastName } from "@/lib/device";
 import {
-  formation,
   freeOfPosition,
   joinOutcome,
   normalizeName,
@@ -87,7 +86,7 @@ export function JoinDrawer({
 
   const bothFull = lineup.blueFree === 0 && lineup.redFree === 0;
   const pinned = slot !== null && !!team;
-  const pinnedPosition = pinned ? (formation(lineup.perTeam)[slot] ?? null) : null;
+  const pinnedPosition = pinned ? (lineup.formation[slot] ?? null) : null;
   const pinnedTaken = pinned && !!(team === "blue" ? lineup.blueSlots : lineup.redSlots)[slot];
   const outcome = pinned ? (pinnedTaken ? "position-full" : "main") : team ? joinOutcome(lineup, team, position) : null;
   const clean = normalizeName(name);
@@ -101,10 +100,11 @@ export function JoinDrawer({
 
   const join = useMutation({
     mutationFn: async () => {
+      if (!team) throw new Error("Takım seçimi gerekli");
       const { data, error } = await supabase.rpc("join_match", {
         p_match_id: matchId,
         p_name: clean,
-        p_team: team!,
+        p_team: team,
         p_position: (pinned ? pinnedPosition : position) as string,
         p_slot: (pinned ? slot : null) as number,
         p_token: getDeviceToken(),
@@ -118,7 +118,7 @@ export function JoinDrawer({
       toast.success(
         row.is_substitute
           ? `${row.player_name} yedek kulübesine yazıldı`
-          : `${row.player_name} ${TEAM_SHORT[row.team as Team]} takıma ${slotLabel(lineup.perTeam, row.slot) ?? ""} olarak yazıldı ⚽`,
+          : `${row.player_name} ${TEAM_SHORT[row.team as Team]} takıma ${slotLabel(lineup.perTeam, row.slot, lineup.formation) ?? ""} olarak yazıldı ⚽`,
       );
       qc.invalidateQueries({ queryKey: ["match", matchId] });
       qc.invalidateQueries({ queryKey: ["matches"] });
@@ -199,10 +199,10 @@ export function JoinDrawer({
                 <span className={cn("size-4 shrink-0 rounded-full", team === "blue" ? "bg-team-blue" : "bg-team-red")} />
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-lg font-bold uppercase leading-tight">
-                    {slotLabel(lineup.perTeam, slot)}
+                    {slotLabel(lineup.perTeam, slot, lineup.formation)}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {TEAM_SHORT[team!]} takım · {pinnedPosition ? POSITION_LABEL[pinnedPosition] : ""}
+                    {team ? TEAM_SHORT[team] : ""} takım · {pinnedPosition ? POSITION_LABEL[pinnedPosition] : ""}
                   </p>
                 </div>
                 <button

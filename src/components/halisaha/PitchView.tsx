@@ -18,7 +18,7 @@ function TeamHalf({
   const slots = team === "blue" ? lineup.blueSlots : lineup.redSlots;
   const free = team === "blue" ? lineup.blueFree : lineup.redFree;
   // Blue defends the top goal, red the bottom: goalkeeper sits right in front of own goal.
-  const lines = formationLines(lineup.perTeam);
+  const lines = formationLines(lineup.perTeam, lineup.formation);
   const ordered = team === "blue" ? lines : [...lines].reverse();
 
   const teamChip = (

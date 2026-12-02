@@ -1,13 +1,13 @@
-import { formation, type Signup, type Team } from "./lineup";
+import { formation, type Position, type Signup, type Team } from "./lineup";
 
 export type RosterTarget = { team: Team; slot: number } | { team: "bench"; slot: null };
 export interface RosterExpected { team: Team | null; slot: number | null; bench: boolean; occupant: string | null }
 
 /** Exact placements only: never fill vacancies or promote unrelated substitutes. */
-export function planRosterMove(rows: Signup[], id: string, target: RosterTarget, capacity: number) {
+export function planRosterMove(rows: Signup[], id: string, target: RosterTarget, capacity: number, custom?: Position[] | null) {
   const source = rows.find((row) => row.id === id);
   if (!source) throw new Error("Oyuncu bulunamadı");
-  const positions = formation(Math.floor(capacity / 2));
+  const positions = custom ?? formation(Math.floor(capacity / 2));
   if (target.team !== "bench" && !positions[target.slot]) throw new Error("Geçersiz slot");
   const occupant = target.team === "bench" ? undefined : rows.find((row) => !row.is_substitute && row.team === target.team && row.slot === target.slot);
   const expected: RosterExpected = { team: source.team, slot: source.slot, bench: source.is_substitute, occupant: occupant?.id ?? null };

@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      draft_keys: {
+        Row: {
+          blue_hash: string
+          match_id: string
+          preference_keys: NonNullable<Json>
+          red_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          blue_hash: string
+          match_id: string
+          preference_keys?: NonNullable<Json>
+          red_hash: string
+        }
+        Update: {
+          blue_hash?: string
+          match_id?: string
+          preference_keys?: NonNullable<Json>
+          red_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "draft_keys_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "match_drafts"
+            referencedColumns: ["match_id"]
+          },
+        ]
+      }
       goals: {
         Row: {
           created_at: string
@@ -85,6 +115,30 @@ export type Database = {
         }
         Relationships: []
       }
+      match_drafts: {
+        Row: {
+          match_id: string
+          state: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          match_id: string
+          state: NonNullable<Json>
+        }
+        Update: {
+          match_id?: string
+          state?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_drafts_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: true
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_finance: {
         Row: {
           fee_per_player: number
@@ -115,6 +169,7 @@ export type Database = {
           capacity: number
           created_at: string
           field_name: string
+          formation_slots: string[] | null
           id: string
           is_open: boolean
           location: string | null
@@ -132,6 +187,7 @@ export type Database = {
           capacity?: number
           created_at?: string
           field_name: string
+          formation_slots?: string[] | null
           id?: string
           is_open?: boolean
           location?: string | null
@@ -148,6 +204,7 @@ export type Database = {
           capacity?: number
           created_at?: string
           field_name?: string
+          formation_slots?: string[] | null
           id?: string
           is_open?: boolean
           location?: string | null
@@ -365,6 +422,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _draft_assign: {
+        Args: { p_player: string; p_state: Json }
+        Returns: Json
+      }
+      _draft_finish: {
+        Args: { p_match_id: string; p_state: Json }
+        Returns: undefined
+      }
+      _draft_hash: { Args: { p_token: string }; Returns: string }
+      _draft_next: { Args: { p_last: string; p_state: Json }; Returns: Json }
+      _draft_step: { Args: { p_match_id: string }; Returns: Json }
       _free_slot: {
         Args: { p_match_id: string; p_position: string; p_team: string }
         Returns: number
@@ -449,6 +517,20 @@ export type Database = {
         }
       }
       admin_bench_all: { Args: { p_match_id: string }; Returns: undefined }
+      admin_draft_action: {
+        Args: { p_action: string; p_match_id: string }
+        Returns: Json
+      }
+      admin_draft_configure: {
+        Args: {
+          p_blue: string
+          p_match_id: string
+          p_red: string
+          p_seconds: number
+          p_slots: string[]
+        }
+        Returns: Json
+      }
       admin_move_signup: {
         Args: { p_signup_id: string; p_target: string }
         Returns: undefined
@@ -471,6 +553,29 @@ export type Database = {
       }
       admin_set_teams: {
         Args: { p_assignments: Json; p_match_id: string }
+        Returns: undefined
+      }
+      draft_advance: { Args: { p_match_id: string }; Returns: undefined }
+      draft_identity: {
+        Args: { p_match_id: string; p_token: string }
+        Returns: string
+      }
+      draft_pick: {
+        Args: {
+          p_match_id: string
+          p_player: string
+          p_revision: number
+          p_token: string
+        }
+        Returns: undefined
+      }
+      draft_prefer: {
+        Args: {
+          p_match_id: string
+          p_player: string
+          p_preference: string
+          p_token: string
+        }
         Returns: undefined
       }
       formation: { Args: { p_per: number }; Returns: string[] }

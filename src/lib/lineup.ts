@@ -38,6 +38,7 @@ export interface Match {
   match_date: string; // YYYY-MM-DD
   match_time: string; // HH:MM[:SS]
   capacity: number;
+  formation_slots?: Position[] | null;
   is_open: boolean;
   notes: string | null;
   blue_score: number | null;
@@ -74,7 +75,8 @@ export function formation(per: number): Position[] {
     10: ["GK", "DEF", "DEF", "DEF", "MID", "MID", "MID", "MID", "FWD", "FWD"],
   };
   if (per <= 0) return [];
-  if (table[per]) return table[per]!;
+  const known = table[per];
+  if (known) return known;
   return [...(["GK", "DEF", "DEF", "DEF", "DEF", "MID", "MID", "MID", "MID", "FWD", "FWD"] as Position[]), ...Array<Position>(per - 11).fill("MID")];
 }
 
@@ -96,8 +98,8 @@ export interface FormationSlot {
 }
 
 /** Formation lines from own goal outward: [GK], [DEF…], [MID…], [FWD…], each left → right. */
-export function formationLines(per: number): FormationSlot[][] {
-  const f = formation(per);
+export function formationLines(per: number, custom?: Position[] | null): FormationSlot[][] {
+  const f = custom?.length === per ? custom : formation(per);
   const lines: FormationSlot[][] = [];
   for (const pos of POSITIONS) {
     const idx = f.map((p, i) => (p === pos ? i : -1)).filter((i) => i >= 0);
@@ -117,12 +119,12 @@ export function lineForViewer<T>(team: Team, line: T[]): T[] {
   return team === "blue" ? [...line].reverse() : line;
 }
 
-export function slotLabel(per: number, slot: number | null) {
+export function slotLabel(per: number, slot: number | null, custom?: Position[] | null) {
   if (slot === null) return null;
-  return formationLines(per).flat().find((s) => s.index === slot)?.label ?? null;
+  return formationLines(per, custom).flat().find((s) => s.index === slot)?.label ?? null;
 }
 
-export function buildLineup(signups: Signup[], capacity: number) {
+export function buildLineup(signups: Signup[], capacity: number, custom?: Position[] | null) {
   const per = perTeam(capacity);
   const sorted = [...signups].sort((a, b) => a.created_at.localeCompare(b.created_at));
   const place = (team: Team) => {
@@ -147,6 +149,7 @@ export function buildLineup(signups: Signup[], capacity: number) {
   const filled = b.ordered.length + r.ordered.length;
   return {
     perTeam: per,
+    formation: custom?.length === per ? custom : formation(per),
     capacity,
     blue: b.ordered,
     red: r.ordered,
@@ -165,7 +168,7 @@ export type Lineup = ReturnType<typeof buildLineup>;
 
 /** Free slots of one position in a team. */
 export function freeOfPosition(lineup: Lineup, team: Team, position: Position) {
-  const f = formation(lineup.perTeam);
+  const f = lineup.formation;
   const slots = team === "blue" ? lineup.blueSlots : lineup.redSlots;
   return slots.filter((s, i) => !s && f[i] === position).length;
 }

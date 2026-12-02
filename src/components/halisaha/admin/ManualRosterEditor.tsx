@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { adminBenchAll, adminPlaceSignup, adminRemoveSignup } from "@/lib/admin.functions";
 import { benchAll, planRosterMove, type RosterTarget } from "@/lib/manual-roster";
-import { formationLines, type Signup } from "@/lib/lineup";
+import { formationLines, type Position, type Signup } from "@/lib/lineup";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ function Player({ row, disabled, highlight, onProfile, onRemove }: { row: Signup
   </div>;
 }
 
-export function ManualRosterEditor({ signups, matchId, capacity, pin, onProfile, onError }: { signups: Signup[]; matchId: string; capacity: number; pin: string; onProfile: (row: Signup) => void; onError: (error: unknown) => void }) {
+export function ManualRosterEditor({ signups, matchId, capacity, customFormation, pin, onProfile, onError }: { signups: Signup[]; matchId: string; capacity: number; customFormation?: Position[] | null; pin: string; onProfile: (row: Signup) => void; onError: (error: unknown) => void }) {
   const place = useServerFn(adminPlaceSignup);
   const all = useServerFn(adminBenchAll);
   const remove = useServerFn(adminRemoveSignup);
@@ -59,7 +59,7 @@ export function ManualRosterEditor({ signups, matchId, capacity, pin, onProfile,
     if (!target || busy) return;
     try {
       const id = String(event.active.id);
-      const plan = planRosterMove(rows, id, target, capacity);
+      const plan = planRosterMove(rows, id, target, capacity, customFormation);
       if (plan.rows === rows) return;
       void save(plan.rows, () => place({ data: { pin, matchId, signupId: id, target, expected: plan.expected } }));
     } catch (error) { onError(error); }
@@ -81,7 +81,7 @@ export function ManualRosterEditor({ signups, matchId, capacity, pin, onProfile,
         <div className="grid min-w-0 grid-cols-2 gap-3">
           {(["blue", "red"] as const).map((team) => <section key={team} className="min-w-0 space-y-2">
             <h3 className={cn("border-b-2 py-2 text-sm font-bold", team === "blue" ? "border-team-blue text-team-blue" : "border-team-red text-team-red")}>{team === "blue" ? "Takım A" : "Takım B"} <span className="text-xs text-muted-foreground">({rows.filter((row) => !row.is_substitute && row.team === team).length}/{Math.floor(capacity / 2)})</span></h3>
-            {formationLines(Math.floor(capacity / 2)).flat().map((slot) => {
+            {formationLines(Math.floor(capacity / 2), customFormation).flat().map((slot) => {
               const row = rows.find((item) => !item.is_substitute && item.team === team && item.slot === slot.index);
               const id = `${team}:${slot.index}`;
               return <DropZone key={id} id={id} target={{ team, slot: slot.index }}><div className="px-2 pt-1.5 text-[11px] font-semibold text-muted-foreground">{slot.label}</div>{row ? player(row, id) : <div className="grid min-h-14 place-items-center text-xl text-muted-foreground">+</div>}</DropZone>;

@@ -4,6 +4,7 @@ import type { TablesUpdate } from "@/integrations/supabase/types";
 import type { Position } from "@/lib/lineup";
 import { goalsAllowed } from "@/lib/stats";
 import type { RosterExpected, RosterTarget } from "@/lib/manual-roster";
+import { draftSlots, type Preference } from "@/lib/draft";
 
 // Admin actions are guarded by a shared PIN kept in the ADMIN_PIN secret.
 // Every call re-checks it on the server; the browser only remembers what the admin typed.
@@ -457,4 +458,28 @@ export const adminResetRater = createServerFn({ method: "POST" })
       if (e2) throw new Error(e2.message);
     }
     return { removed: ids.length };
+  });
+
+export const adminConfigureDraft = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string; blue: string; red: string; counts: Record<Exclude<Preference, "ANY">, number>; seconds: number }) => z.object({
+    pin, matchId: uuid, blue: uuid, red: uuid,
+    counts: z.object({ GK: z.literal(1), DEF: z.number().int().min(0).max(8), MID: z.number().int().min(0).max(8), FWD: z.number().int().min(0).max(8) }),
+    seconds: z.union([z.literal(120), z.literal(180)]),
+  }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { data: keys, error } = await sb.rpc("admin_draft_configure", { p_match_id: data.matchId, p_blue: data.blue, p_red: data.red, p_slots: draftSlots(data.counts), p_seconds: data.seconds });
+    if (error) throw new Error(error.message);
+    return keys as { blue: string; red: string };
+  });
+
+export const adminDraftAction = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string; action: "start" | "reset" | "cancel" | "links" }) => z.object({ pin, matchId: uuid, action: z.enum(["start", "reset", "cancel", "links"]) }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { data: keys, error } = await sb.rpc("admin_draft_action", { p_match_id: data.matchId, p_action: data.action });
+    if (error) throw new Error(error.message);
+    return keys as { blue?: string; red?: string };
   });

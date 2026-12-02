@@ -12,3 +12,6 @@
 - [ ] Yönetici için dokunmatik sürükle-bırak kadro ekranı ve atomik yer değiştirme kaydı.
 - [ ] Herkesi yedeğe alma, otomatik dengelemeyi engelleme ve hata durumunda geri dönüş testleri.
 - [ ] Gerçek yönetici kullanımı, mobil kontrol ve değişiklikleri kaydetme.
+- [ ] Maç başına güvenli kaptan linkleri, ayarlanabilir diziliş ve tercih aşaması.
+- [ ] Canlı kaptan draftı: yazı-tura, dönüşümlü mevki seçimi, süre aşımı ve otomatik kadro kaydı.
+- [ ] Draft kuralları, iki kaptanlı gerçek kullanım ve mobil görünüm testleri.
