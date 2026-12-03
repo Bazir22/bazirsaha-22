@@ -332,3 +332,32 @@
 @media (prefers-reduced-motion: reduce) {
   .weather-atmosphere, .weather-atmosphere span, .weather-atmosphere::after { animation: none !important; }
 }
+
+/* Draft-only motion; the existing pitch theme is unchanged. */
+@keyframes draft-coin-spin { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(1440deg); } }
+@keyframes draft-turn-in { 0% { transform: translateY(4px); opacity: .6; } 100% { transform: translateY(0); opacity: 1; } }
+@keyframes draft-confetti-fall { 0% { transform: translateY(-30px) rotate(0deg); opacity: 1; } 100% { transform: translateY(240px) rotate(360deg); opacity: 0; } }
+.draft-coin { animation: draft-coin-spin 4s ease-out both; }
+.draft-turn { animation: draft-turn-in .35s ease-out both; }
+.draft-confetti { position: absolute; inset: 0; pointer-events: none; }
+.draft-confetti i { position: absolute; top: 0; width: 6px; height: 10px; background: var(--primary); animation: draft-confetti-fall 2.5s ease-out both; }
+.draft-confetti i:nth-child(3n) { background: var(--team-blue); }
+.draft-confetti i:nth-child(3n + 1) { background: var(--gold); }
+.draft-confetti i:nth-child(3n + 2) { background: var(--team-red); }
+.draft-confetti i:nth-child(1) { left: 3%; animation-delay: 0.0s; }
+.draft-confetti i:nth-child(2) { left: 9%; animation-delay: 0.12s; }
+.draft-confetti i:nth-child(3) { left: 15%; animation-delay: 0.24s; }
+.draft-confetti i:nth-child(4) { left: 21%; animation-delay: 0.36s; }
+.draft-confetti i:nth-child(5) { left: 27%; animation-delay: 0.48s; }
+.draft-confetti i:nth-child(6) { left: 33%; animation-delay: 0.0s; }
+.draft-confetti i:nth-child(7) { left: 39%; animation-delay: 0.12s; }
+.draft-confetti i:nth-child(8) { left: 45%; animation-delay: 0.24s; }
+.draft-confetti i:nth-child(9) { left: 51%; animation-delay: 0.36s; }
+.draft-confetti i:nth-child(10) { left: 57%; animation-delay: 0.48s; }
+.draft-confetti i:nth-child(11) { left: 63%; animation-delay: 0.0s; }
+.draft-confetti i:nth-child(12) { left: 69%; animation-delay: 0.12s; }
+.draft-confetti i:nth-child(13) { left: 75%; animation-delay: 0.24s; }
+.draft-confetti i:nth-child(14) { left: 81%; animation-delay: 0.36s; }
+.draft-confetti i:nth-child(15) { left: 87%; animation-delay: 0.48s; }
+.draft-confetti i:nth-child(16) { left: 93%; animation-delay: 0.0s; }
+@media (prefers-reduced-motion: reduce) { .draft-coin, .draft-turn, .draft-confetti i { animation: none; } .draft-confetti { display: none; } }

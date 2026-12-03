@@ -5,7 +5,7 @@ import { advanceDraft, getDraft } from "@/lib/draft.functions";
 import type { DraftState } from "@/lib/draft";
 import { useLiveTables } from "./use-live";
 
-export const draftQuery = (matchId: string) => queryOptions({ queryKey: ["draft", matchId], queryFn: () => getDraft({ data: { matchId } }), staleTime: 5_000 });
+export const draftQuery = (matchId: string) => queryOptions({ queryKey: ["draft", matchId], queryFn: () => getDraft({ data: { matchId } }), staleTime: 5_000, refetchInterval: 3_000, refetchOnWindowFocus: true });
 
 /** One wake-up per deadline, not per clock tick. All viewers can safely wake the atomic timer. */
 export function useDraftClock(matchId: string, state: DraftState | null | undefined) {

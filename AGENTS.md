@@ -45,3 +45,5 @@ use the editor.
 - Admin scorer and rating screens use PIN-checked server functions; rating detail queries are ephemeral and mounted only inside `AdminGate`. Why: individual votes must not enter public page data.
 - Featured-match weather uses a browser-only React Query fetch and pure rules in `src/lib/weather.ts`, with its coordinates centralized there. Why: cache public forecasts without server dependencies and never substitute current weather for an unavailable match-hour forecast.
 - Manual roster edits use match-locked, service-only SQL RPCs with expected source/target checks; the UI mirrors exact moves in `manual-roster.ts` and disables concurrent edits until saved. A manually edited match keeps `manual_roster` enabled so `_rebalance` cannot auto-fill its vacancies. Why: swaps must be atomic and never move unrelated players.
+
+- Draft screens read public draft state with realtime invalidation and a polling fallback; captain tokens stay out of public state and selection is committed through atomic SQL RPCs. Why: reconnecting spectators stay current without exposing captain credentials or trusting browser turn checks.

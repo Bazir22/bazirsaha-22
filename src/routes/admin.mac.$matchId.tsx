@@ -15,6 +15,7 @@ import { ScoreEditor } from "@/components/halisaha/admin/ScoreEditor";
 import { GoalsEditor } from "@/components/halisaha/admin/GoalsEditor";
 import { PaymentsPanel } from "@/components/halisaha/admin/PaymentsPanel";
 import { RatingsPanel } from "@/components/halisaha/admin/RatingsPanel";
+import { DraftPanel } from "@/components/halisaha/admin/DraftPanel";
 import { ManualRosterEditor } from "@/components/halisaha/admin/ManualRosterEditor";
 import { SignupProfileEditor } from "@/components/halisaha/admin/SignupProfileEditor";
 import { WhatsAppShare } from "@/components/halisaha/WhatsAppShare";
@@ -325,6 +326,8 @@ function ManageMatch() {
           </AlertDialogContent>
         </AlertDialog>
       </section>
+
+      <DraftPanel matchId={matchId} signups={signups} />
 
       <ManualRosterEditor signups={signups} matchId={matchId} capacity={match.capacity} pin={pin} onProfile={setProfileSignup} onError={handleError} />
 
