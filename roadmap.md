@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Oyuncu kimliğine bağlı kalıcı fotoğraflar, eski fotoğrafların taşınması ve yalnızca yönetici yüklemesi.
+- [ ] Tüm oyuncu görünümlerinde ortak avatar, 400×400 kare kırpma ve doğrulama.
+
 - [x] Fotoğrafları galeride göster ve büyük görüntülemeyi bağla; yüklemeyi temizle.
 - [x] Yönetici Gol Krallığı ve maç bazlı Puanlar ekranlarını tamamla.
 - [x] Galeri, sıralamalar ve ana sayfa için canlı yenilemeyi bağla.

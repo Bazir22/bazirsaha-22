@@ -50,6 +50,7 @@ export type Database = {
           goals: number
           id: string
           match_id: string
+          player_id: string | null
           player_name: string
         }
         ComputedFields: never
@@ -58,6 +59,7 @@ export type Database = {
           goals: number
           id?: string
           match_id: string
+          player_id?: string | null
           player_name: string
         }
         Update: {
@@ -65,6 +67,7 @@ export type Database = {
           goals?: number
           id?: string
           match_id?: string
+          player_id?: string | null
           player_name?: string
         }
         Relationships: [
@@ -73,6 +76,13 @@ export type Database = {
             columns: ["match_id"]
             isOneToOne: false
             referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goals_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
             referencedColumns: ["id"]
           },
         ]
@@ -98,6 +108,7 @@ export type Database = {
           created_at: string
           goals: number
           id: string
+          player_id: string | null
           player_name: string
         }
         ComputedFields: never
@@ -105,15 +116,25 @@ export type Database = {
           created_at?: string
           goals?: number
           id?: string
+          player_id?: string | null
           player_name: string
         }
         Update: {
           created_at?: string
           goals?: number
           id?: string
+          player_id?: string | null
           player_name?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "manual_goals_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       match_drafts: {
         Row: {
@@ -265,6 +286,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          photo_url: string | null
           position: string | null
         }
         ComputedFields: never
@@ -272,12 +294,14 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          photo_url?: string | null
           position?: string | null
         }
         Update: {
           created_at?: string
           id?: string
           name?: string
+          photo_url?: string | null
           position?: string | null
         }
         Relationships: []
@@ -288,7 +312,9 @@ export type Database = {
           id: string
           match_id: string
           ratee_name: string
+          ratee_player_id: string | null
           rater_name: string
+          rater_player_id: string | null
           rater_token: string
           score: number
         }
@@ -298,7 +324,9 @@ export type Database = {
           id?: string
           match_id: string
           ratee_name: string
+          ratee_player_id?: string | null
           rater_name: string
+          rater_player_id?: string | null
           rater_token: string
           score: number
         }
@@ -307,7 +335,9 @@ export type Database = {
           id?: string
           match_id?: string
           ratee_name?: string
+          ratee_player_id?: string | null
           rater_name?: string
+          rater_player_id?: string | null
           rater_token?: string
           score?: number
         }
@@ -317,6 +347,20 @@ export type Database = {
             columns: ["match_id"]
             isOneToOne: false
             referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_ratee_player_id_fkey"
+            columns: ["ratee_player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ratings_rater_player_id_fkey"
+            columns: ["rater_player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
             referencedColumns: ["id"]
           },
         ]
@@ -379,6 +423,7 @@ export type Database = {
           id: string
           is_substitute: boolean
           match_id: string
+          player_id: string | null
           player_name: string
           position: string | null
           slot: number | null
@@ -391,6 +436,7 @@ export type Database = {
           id?: string
           is_substitute?: boolean
           match_id: string
+          player_id?: string | null
           player_name: string
           position?: string | null
           slot?: number | null
@@ -402,6 +448,7 @@ export type Database = {
           id?: string
           is_substitute?: boolean
           match_id?: string
+          player_id?: string | null
           player_name?: string
           position?: string | null
           slot?: number | null
@@ -413,6 +460,13 @@ export type Database = {
             columns: ["match_id"]
             isOneToOne: false
             referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signups_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
             referencedColumns: ["id"]
           },
         ]
@@ -452,6 +506,7 @@ export type Database = {
           id: string
           is_substitute: boolean
           match_id: string
+          player_id: string | null
           player_name: string
           position: string | null
           slot: number | null
@@ -464,6 +519,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      _player_identity: { Args: { p_name: string }; Returns: string }
       _rebalance: { Args: { p_match_id: string }; Returns: undefined }
       add_media: {
         Args: {
@@ -504,6 +560,7 @@ export type Database = {
           id: string
           is_substitute: boolean
           match_id: string
+          player_id: string | null
           player_name: string
           position: string | null
           slot: number | null
@@ -594,6 +651,7 @@ export type Database = {
           id: string
           is_substitute: boolean
           match_id: string
+          player_id: string | null
           player_name: string
           position: string | null
           slot: number | null
@@ -609,6 +667,20 @@ export type Database = {
       leave_match: {
         Args: { p_signup_id: string; p_token: string }
         Returns: undefined
+      }
+      match_player_signups: {
+        Args: { p_match_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          is_substitute: boolean
+          match_id: string
+          player_id: string
+          player_name: string
+          position: string
+          slot: number
+          team: string
+        }[]
       }
       match_rating_summary: {
         Args: { p_match_id: string }
@@ -644,6 +716,26 @@ export type Database = {
           position: string
           slot: number
           team: string
+        }[]
+      }
+      player_rating_leaderboard: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avg_score: number
+          matches: number
+          motm: number
+          player_id: string
+          player_name: string
+          votes: number
+        }[]
+      }
+      player_rating_summary: {
+        Args: { p_match_id: string }
+        Returns: {
+          avg_score: number
+          player_id: string
+          player_name: string
+          votes: number
         }[]
       }
       rating_leaderboard: {

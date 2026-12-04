@@ -71,6 +71,13 @@
       "when": 1796361845210,
       "tag": "0009_allow_draft_refresh_topics",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796362276209,
+      "tag": "0010_player_owned_photos",
+      "breakpoints": true
     }
   ]
 }
