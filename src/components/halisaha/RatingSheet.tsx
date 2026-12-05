@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { getDeviceToken, setLastName } from "@/lib/device";
-import { initials } from "@/lib/format";
+import { PlayerAvatar } from "./PlayerAvatar";
 import type { Signup } from "@/lib/lineup";
 import { cleanRatings, MAX_SCORE, MIN_SCORE } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -99,7 +99,7 @@ export function RatingSheet({
                     )}
                   >
                     {active && <Check className="size-3.5" strokeWidth={3} />}
-                    {p.player_name}
+                    <PlayerAvatar name={p.player_name} playerId={p.player_id} url={p.avatar_url} className="size-5 text-[10px]" />{p.player_name}
                     {voted.has(p.player_name.toLocaleLowerCase("tr-TR")) && (
                       <Star className={cn("size-3", active ? "fill-current" : "fill-gold text-gold")} aria-label="oy verdi" />
                     )}
@@ -117,14 +117,7 @@ export function RatingSheet({
               {others.map((p) => (
                 <li key={p.id} className="rounded-2xl border border-border bg-card p-3">
                   <div className="mb-2 flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "grid size-8 place-items-center rounded-full font-display text-sm font-bold",
-                        p.team === "blue" ? "bg-team-blue text-team-blue-foreground" : "bg-team-red text-team-red-foreground",
-                      )}
-                    >
-                      {initials(p.player_name)}
-                    </span>
+                    <PlayerAvatar name={p.player_name} playerId={p.player_id} url={p.avatar_url} className="size-8" />
                     <span className="flex-1 truncate text-sm font-semibold">{p.player_name}</span>
                     <span className="font-digital text-lg font-black text-primary tabular">{scores[p.player_name] ?? "–"}</span>
                   </div>

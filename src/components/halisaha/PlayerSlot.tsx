@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { POSITION_SHORT, type Position, type Signup, type Team } from "@/lib/lineup";
-import { initials } from "@/lib/format";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { cn } from "@/lib/utils";
 
 const teamCircle: Record<Team, string> = {
@@ -35,11 +35,7 @@ export function PlayerSlot({
             isMine && "ring-[3px] ring-primary ring-offset-2 ring-offset-pitch",
           )}
         >
-          {signup.avatar_url ? (
-            <img src={signup.avatar_url} alt="" className="absolute inset-0 size-full rounded-full object-cover" />
-          ) : (
-            initials(signup.player_name)
-          )}
+          <PlayerAvatar name={signup.player_name} playerId={signup.player_id} url={signup.avatar_url} className="size-full text-lg" />
           <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-background px-1.5 text-[9px] font-bold leading-4 text-primary">
             {POSITION_SHORT[position]}
           </span>

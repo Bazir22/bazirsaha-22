@@ -1,7 +1,7 @@
 import { Armchair } from "lucide-react";
 import type { Signup } from "@/lib/lineup";
 import { TEAM_SHORT } from "@/lib/lineup";
-import { initials } from "@/lib/format";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { cn } from "@/lib/utils";
 
 export function BenchList({ bench, mine }: { bench: Signup[]; mine: Set<string> }) {
@@ -28,9 +28,7 @@ export function BenchList({ bench, mine }: { bench: Signup[]; mine: Set<string> 
               )}
             >
               <span className="w-5 text-center font-display text-lg font-bold text-warning tabular">{i + 1}</span>
-              <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-secondary font-display text-sm font-bold">
-                {s.avatar_url ? <img src={s.avatar_url} alt="" className="size-full object-cover" /> : initials(s.player_name)}
-              </span>
+              <PlayerAvatar name={s.player_name} playerId={s.player_id} url={s.avatar_url} />
               <span className="flex-1 truncate font-semibold">{s.player_name}</span>
               {mine.has(s.id) && (
                 <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold uppercase text-primary-foreground">Sen</span>

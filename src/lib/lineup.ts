@@ -28,6 +28,7 @@ export interface Signup {
   is_substitute: boolean;
   created_at: string;
   avatar_url?: string | null;
+  player_id?: string | null;
 }
 
 export interface Match {

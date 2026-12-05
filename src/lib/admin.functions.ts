@@ -5,6 +5,7 @@ import type { Position } from "@/lib/lineup";
 import { goalsAllowed } from "@/lib/stats";
 import type { RosterExpected, RosterTarget } from "@/lib/manual-roster";
 import { draftSlots, type Preference } from "@/lib/draft";
+import { isPlayerPhoto } from "@/lib/player-photo";
 
 // Admin actions are guarded by a shared PIN kept in the ADMIN_PIN secret.
 // Every call re-checks it on the server; the browser only remembers what the admin typed.
@@ -121,12 +122,23 @@ export const adminRemoveSignup = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     assertPin(data.pin, process.env["ADMIN_PIN"]);
     const sb = await admin();
-    const { data: current, error: readError } = await sb.from("signups").select("avatar_path").eq("id", data.signupId).maybeSingle();
-    if (readError) throw new Error(readError.message);
     const { error } = await sb.rpc("admin_remove_signup", { p_signup_id: data.signupId });
     if (error) throw new Error(error.message);
-    if (current?.avatar_path?.startsWith("avatars/")) await sb.storage.from("media").remove([current.avatar_path]);
     return { ok: true };
+  });
+
+export const adminPreparePlayerPhoto = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; signupId: string }) => z.object({ pin, signupId: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { data: signup, error } = await sb.from("signups").select("player_id").eq("id", data.signupId).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!signup?.player_id) throw new Error("Oyuncu kaydı bulunamadı");
+    const path = `player-photos/${signup.player_id}-${crypto.randomUUID()}.jpg`;
+    const result = await sb.storage.from("media").createSignedUploadUrl(path);
+    if (result.error) throw new Error(result.error.message);
+    return { path, token: result.data.token };
   });
 
 export const adminUpdateSignup = createServerFn({ method: "POST" })
@@ -135,27 +147,43 @@ export const adminUpdateSignup = createServerFn({ method: "POST" })
       pin,
       signupId: uuid,
       name: z.string().trim().min(2).max(40),
-      avatarPath: z.string().regex(/^avatars\/[0-9a-f-]{36}-[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/).nullable().optional(),
+      avatarPath: z.string().regex(/^player-photos\/[0-9a-f-]{36}-[0-9a-f-]{36}\.jpg$/).nullable().optional(),
     }).parse(i),
   )
   .handler(async ({ data }) => {
     assertPin(data.pin, process.env["ADMIN_PIN"]);
     const sb = await admin();
     const patch: TablesUpdate<"signups"> = { player_name: data.name };
+    const { data: signup, error: readError } = await sb.from("signups").select("player_id").eq("id", data.signupId).maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (!signup?.player_id) throw new Error("Oyuncu kaydı bulunamadı");
     let previousPath: string | null = null;
     if (data.avatarPath !== undefined) {
-      const { data: current, error } = await sb.from("signups").select("avatar_path").eq("id", data.signupId).maybeSingle();
+      if (data.avatarPath) {
+        if (!data.avatarPath.startsWith(`player-photos/${signup.player_id}-`)) throw new Error("Fotoğraf bu oyuncuya ait değil");
+        const downloaded = await sb.storage.from("media").download(data.avatarPath);
+        if (downloaded.error) throw new Error(downloaded.error.message);
+        if (!isPlayerPhoto(new Uint8Array(await downloaded.data.arrayBuffer()))) {
+          await sb.storage.from("media").remove([data.avatarPath]);
+          throw new Error("Fotoğraf 400×400 kare olmalı");
+        }
+      }
+      const { data: current, error } = await sb.from("players").select("photo_url").eq("id", signup.player_id).maybeSingle();
       if (error) throw new Error(error.message);
-      previousPath = current?.avatar_path ?? null;
-      patch.avatar_path = data.avatarPath;
+      previousPath = current?.photo_url ?? null;
     }
     const { error } = await sb.from("signups").update(patch).eq("id", data.signupId);
     if (error) {
       if (data.avatarPath) await sb.storage.from("media").remove([data.avatarPath]);
       throw new Error(error.message);
     }
-    if (previousPath && previousPath !== data.avatarPath && previousPath.startsWith("avatars/")) {
-      await sb.storage.from("media").remove([previousPath]);
+    if (data.avatarPath !== undefined) {
+      const photo = await sb.from("players").update({ photo_url: data.avatarPath }).eq("id", signup.player_id);
+      if (photo.error) {
+        if (data.avatarPath) await sb.storage.from("media").remove([data.avatarPath]);
+        throw new Error(photo.error.message);
+      }
+      if (previousPath && previousPath !== data.avatarPath && /^(avatars|player-photos)\//.test(previousPath)) await sb.storage.from("media").remove([previousPath]);
     }
     return { ok: true };
   });

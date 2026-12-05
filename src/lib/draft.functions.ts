@@ -23,9 +23,16 @@ const token = z.string().min(16).max(128);
 export const getDraft = createServerFn({ method: "GET" })
   .inputValidator((input: { matchId: string }) => z.object({ matchId: id }).parse(input))
   .handler(async ({ data }): Promise<DraftState | null> => {
-    const { data: row, error } = await publicClient().from("match_drafts").select("state").eq("match_id", data.matchId).maybeSingle();
+    const sb = publicClient();
+    const { data: row, error } = await sb.from("match_drafts").select("state").eq("match_id", data.matchId).maybeSingle();
     if (error) throw new Error(error.message);
-    return row ? row.state as unknown as DraftState : null;
+    if (!row) return null;
+    const state = row.state as unknown as DraftState;
+    const roster = await sb.rpc("match_player_signups", { p_match_id: data.matchId });
+    if (roster.error) throw new Error(roster.error.message);
+    const identities = new Map((roster.data ?? []).map(p => [p.id, p.player_id]));
+    const { withPlayerAvatars } = await import("./player-photos.server");
+    return { ...state, players: await withPlayerAvatars(sb, state.players.map(p => ({ ...p, player_id: identities.get(p.id) ?? null }))) };
   });
 export const draftIdentity = createServerFn({ method: "POST" })
   .inputValidator((input: { matchId: string; token: string }) => z.object({ matchId: id, token }).parse(input))

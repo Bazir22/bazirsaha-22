@@ -1,3 +1,4 @@
+import { PlayerAvatar } from "../PlayerAvatar";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -66,6 +67,7 @@ function ScorerEditor({ row, busy, onSave, onRemove }: { row: ScorerRow; busy: b
   const [draft, setDraft] = useState<{ base: number; value: string } | null>(null);
   const value = draft?.base === row.goals ? draft.value : String(row.goals);
   return <li className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3">
+    <PlayerAvatar name={row.player_name} playerId={row.player_id} url={row.avatar_url} />
     <div className="min-w-0 flex-1"><p className="break-words font-semibold">{row.player_name}</p><p className="text-xs text-muted-foreground">{row.matches} maç</p></div>
     <form className="flex items-center gap-1" onSubmit={async (event) => { event.preventDefault(); if (await onSave(row.player_name, Number(value))) setDraft(null); }}>
       <Input aria-label={`${row.player_name} toplam gol`} className="w-20" type="number" min={0} max={500} step={1} required value={value} onChange={(event) => setDraft({ base: row.goals, value: event.target.value })} />

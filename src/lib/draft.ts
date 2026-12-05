@@ -2,7 +2,7 @@ import { POSITIONS, type Position, type Team } from "./lineup";
 
 export type Preference = Position | "ANY";
 export type DraftStatus = "setup" | "preferences" | "coin" | "drafting" | "completed" | "cancelled";
-export interface DraftPlayer { id: string; name: string; preference: Preference; team: Team | null; slot: number | null; captain: boolean }
+export interface DraftPlayer { id: string; player_id?: string | null; avatar_url?: string | null; name: string; preference: Preference; team: Team | null; slot: number | null; captain: boolean }
 export interface DraftState {
   match_id: string;
   status: DraftStatus;

@@ -68,23 +68,6 @@ async function withPlayableUrls(rows: MediaRow[]): Promise<MediaItem[]> {
   }));
 }
 
-type SignupWithPath = Signup & { avatar_path: string | null };
-async function withAvatarUrls(rows: SignupWithPath[]): Promise<Signup[]> {
-  const paths = rows.map((r) => r.avatar_path).filter((p): p is string => !!p);
-  const signed = await signPrivatePaths(paths);
-  return rows.map((r) => ({
-    id: r.id,
-    match_id: r.match_id,
-    player_name: r.player_name,
-    team: r.team,
-    position: r.position,
-    slot: r.slot,
-    is_substitute: r.is_substitute,
-    created_at: r.created_at,
-    avatar_url: r.avatar_path ? (signed.get(r.avatar_path) ?? null) : null,
-  }));
-}
-
 export type MatchSummary = Match & { main_count: number; bench_count: number };
 
 export const listMatches = createServerFn({ method: "GET" }).handler(async () => {
@@ -112,11 +95,12 @@ export const getMatch = createServerFn({ method: "GET" })
   .inputValidator((input: { id: string }) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
     const sb = makePublicClient();
+    const { withPlayerAvatars } = await import("./player-photos.server");
     const [m, s, g, r, v, md] = await Promise.all([
       sb.from("matches").select("*").eq("id", data.id).maybeSingle(),
-      sb.rpc("match_signups", { p_match_id: data.id }),
-      sb.from("goals").select("match_id, player_name, goals").eq("match_id", data.id).order("goals", { ascending: false }),
-      sb.rpc("match_rating_summary", { p_match_id: data.id }),
+      sb.rpc("match_player_signups", { p_match_id: data.id }),
+      sb.from("goals").select("match_id, player_id, player_name, goals").eq("match_id", data.id).order("goals", { ascending: false }),
+      sb.rpc("player_rating_summary", { p_match_id: data.id }),
       sb.rpc("match_rating_voters", { p_match_id: data.id }),
       sb.from("media").select("*").eq("match_id", data.id).order("created_at", { ascending: false }).limit(20),
     ]);
@@ -124,9 +108,9 @@ export const getMatch = createServerFn({ method: "GET" })
     if (!m.data) throw notFound();
     return {
       match: m.data as Match,
-      signups: await withAvatarUrls((s.data ?? []) as SignupWithPath[]),
-      goals: (g.data ?? []) as GoalRow[],
-      ratings: ((r.data ?? []) as RatingRow[]).map((x) => ({ ...x, avg_score: Number(x.avg_score) })),
+      signups: await withPlayerAvatars(sb, (s.data ?? []) as Signup[]),
+      goals: await withPlayerAvatars(sb, (g.data ?? []) as GoalRow[]),
+      ratings: await withPlayerAvatars(sb, ((r.data ?? []) as RatingRow[]).map((x) => ({ ...x, avg_score: Number(x.avg_score) }))),
       voters: ((v.data ?? []) as { rater_name: string }[]).map((x) => x.rater_name),
       media: await withPlayableUrls((md.data ?? []) as MediaRow[]),
     };
@@ -134,12 +118,15 @@ export const getMatch = createServerFn({ method: "GET" })
 
 export const listPlayers = createServerFn({ method: "GET" }).handler(async () => {
   const sb = makePublicClient();
-  const { data, error } = await sb.from("players").select("name, position").order("name").limit(500);
+  const { data, error } = await sb.from("players").select("id, name, position").order("name").limit(500);
   if (error) throw new Error(error.message);
-  return data ?? [];
+  const { withPlayerAvatars } = await import("./player-photos.server");
+  return withPlayerAvatars(sb, (data ?? []).map(p => ({ ...p, player_id: p.id })));
 });
 
 export interface LeaderRow {
+  player_id?: string | null;
+  avatar_url?: string | null;
   player_name: string;
   avg_score: number;
   votes: number;
@@ -149,21 +136,22 @@ export interface LeaderRow {
 
 export const getLeaderboards = createServerFn({ method: "GET" }).handler(async () => {
   const sb = makePublicClient();
+  const { withPlayerAvatars } = await import("./player-photos.server");
   const [g, m, r] = await Promise.all([
-    sb.from("goals").select("match_id, player_name, goals").limit(5000),
-    sb.from("manual_goals").select("player_name, goals").limit(1000),
-    sb.rpc("rating_leaderboard"),
+    sb.from("goals").select("match_id, player_id, player_name, goals").limit(5000),
+    sb.from("manual_goals").select("player_id, player_name, goals").limit(1000),
+    sb.rpc("player_rating_leaderboard"),
   ]);
   if (g.error) throw new Error(g.error.message);
   if (m.error) throw new Error(m.error.message);
   if (r.error) throw new Error(r.error.message);
   const goals: GoalRow[] = [
     ...((g.data ?? []) as GoalRow[]),
-    ...(m.data ?? []).map((x) => ({ match_id: null, player_name: x.player_name, goals: x.goals })),
+    ...(m.data ?? []).map((x) => ({ match_id: null, player_id: x.player_id, player_name: x.player_name, goals: x.goals })),
   ];
   return {
-    goals,
-    ratings: ((r.data ?? []) as LeaderRow[]).map((x) => ({ ...x, avg_score: Number(x.avg_score) })),
+    goals: await withPlayerAvatars(sb, goals),
+    ratings: await withPlayerAvatars(sb, ((r.data ?? []) as LeaderRow[]).map((x) => ({ ...x, avg_score: Number(x.avg_score) }))),
   };
 });
 

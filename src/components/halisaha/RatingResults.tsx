@@ -1,7 +1,7 @@
 import { Crown, Star } from "lucide-react";
 import type { RatingRow } from "@/lib/stats";
 import { manOfTheMatch } from "@/lib/stats";
-import { initials } from "@/lib/format";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { cn } from "@/lib/utils";
 
 export function ManOfTheMatchCard({ row, label = "Maçın Adamı" }: { row: RatingRow; label?: string }) {
@@ -10,7 +10,7 @@ export function ManOfTheMatchCard({ row, label = "Maçın Adamı" }: { row: Rati
       <div aria-hidden className="absolute -right-6 -top-6 size-28 rounded-full bg-gold/15 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <span className="relative grid size-14 shrink-0 place-items-center rounded-full bg-gold font-display text-xl font-bold text-gold-foreground">
-          {initials(row.player_name)}
+          <PlayerAvatar name={row.player_name} playerId={row.player_id} url={row.avatar_url} className="size-full text-xl" />
           <Crown className="absolute -top-3 left-1/2 size-5 -translate-x-1/2 fill-gold text-gold" />
         </span>
         <div className="min-w-0 flex-1">
@@ -45,7 +45,7 @@ export function RatingResults({ ratings, voterCount, playerCount }: { ratings: R
             {ratings.map((r, i) => (
               <li key={r.player_name} className="flex items-center gap-3">
                 <span className="w-5 text-center text-xs font-bold text-muted-foreground tabular">{i + 1}</span>
-                <span className="w-28 truncate text-sm font-semibold sm:w-40">{r.player_name}</span>
+                <span className="flex w-28 min-w-0 items-center gap-2 text-sm font-semibold sm:w-40"><PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className="size-7 text-xs" /><span className="truncate">{r.player_name}</span></span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                   <div
                     className={cn("h-full rounded-full", motm?.player_name === r.player_name ? "bg-gold" : "bg-primary")}

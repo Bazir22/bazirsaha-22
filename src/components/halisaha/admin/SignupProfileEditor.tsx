@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { Camera, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { adminUpdateSignup } from "@/lib/admin.functions";
+import { adminPreparePlayerPhoto, adminUpdateSignup } from "@/lib/admin.functions";
+import { preparePlayerPhoto } from "@/lib/player-photo";
+import { PlayerAvatar } from "../PlayerAvatar";
 import { normalizeName, type Signup } from "@/lib/lineup";
-import { initials } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -20,6 +22,8 @@ export function SignupProfileEditor({ signup, pin, onSaved, onError, onClose }: 
   onClose: () => void;
 }) {
   const update = useServerFn(adminUpdateSignup);
+  const qc = useQueryClient();
+  const prepare = useServerFn(adminPreparePlayerPhoto);
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(signup.player_name);
   const [file, setFile] = useState<File | null>(null);
@@ -57,17 +61,17 @@ export function SignupProfileEditor({ signup, pin, onSaved, onError, onClose }: 
     try {
       let avatarPath: string | null = null;
       if (file) {
-        const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace("jpeg", "jpg");
-        avatarPath = `avatars/${signup.id}-${crypto.randomUUID()}.${extension}`;
-        const { error } = await supabase.storage.from("media").upload(avatarPath, file, {
-          contentType: file.type || `image/${extension === "jpg" ? "jpeg" : extension}`,
-        });
+        const photo = await preparePlayerPhoto(file);
+        const upload = await prepare({ data: { pin, signupId: signup.id } });
+        avatarPath = upload.path;
+        const { error } = await supabase.storage.from("media").uploadToSignedUrl(upload.path, upload.token, photo, { contentType: "image/jpeg" });
         if (error) throw new Error(error.message);
       }
       const input = avatarPath
         ? { pin, signupId: signup.id, name: clean, avatarPath }
         : { pin, signupId: signup.id, name: clean };
       await update({ data: input });
+      await Promise.all(["match", "matches", "players", "leaderboards", "draft"].map(key => qc.invalidateQueries({ queryKey: [key] })));
       toast.success("Kişi güncellendi");
       onSaved();
       onClose();
@@ -87,10 +91,10 @@ export function SignupProfileEditor({ signup, pin, onSaved, onError, onClose }: 
           <DialogDescription>Adı veya profil fotoğrafını değiştir.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col items-center gap-3">
-          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} aria-label="Profil fotoğrafı seç" className="group relative grid size-24 place-items-center overflow-hidden rounded-full bg-secondary font-display text-2xl font-bold">
-            {image ? <img src={image} alt="Profil önizlemesi" className="size-full object-cover" /> : initials(signup.player_name)}
+          <Button type="button" variant="ghost" disabled={busy} onClick={() => fileRef.current?.click()} aria-label="Profil fotoğrafı seç" className="group relative grid size-24 place-items-center overflow-hidden rounded-full p-0 font-display text-2xl font-bold">
+            <PlayerAvatar name={name} playerId={signup.player_id} url={image} className="size-24 text-2xl" />
             <span className="absolute inset-x-0 bottom-0 grid h-8 place-items-center bg-background/80 text-primary"><Camera className="size-4" /></span>
-          </button>
+          </Button>
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" className="hidden" onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} />
           <p className="text-xs text-muted-foreground">JPG, PNG veya WebP · en fazla {MAX_MB} MB</p>
         </div>

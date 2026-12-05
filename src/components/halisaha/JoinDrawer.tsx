@@ -30,6 +30,8 @@ import {
   type Team,
 } from "@/lib/lineup";
 import { cn } from "@/lib/utils";
+import { PlayerAvatar } from "./PlayerAvatar";
+import { useLiveTables } from "@/hooks/use-live";
 
 export function JoinDrawer({
   open,
@@ -52,6 +54,7 @@ export function JoinDrawer({
   lastName: string;
 }) {
   const qc = useQueryClient();
+  useLiveTables(["matches"], ["players"]);
   const { data: roster = [] } = useQuery({ ...playersQuery(), enabled: open });
   const [name, setName] = useState("");
   const [team, setTeam] = useState<Team | null>(null);
@@ -173,14 +176,16 @@ export function JoinDrawer({
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {suggestions.map((n) => (
-                    <button
+                    <Button
                       key={n}
                       type="button"
                       onClick={() => setName(n)}
-                      className="rounded-full border border-border bg-secondary px-3 py-1.5 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
+                      variant="outline"
+                      className="h-auto rounded-full border border-border bg-secondary px-3 py-1.5 text-sm font-medium transition-colors hover:border-primary hover:text-primary"
                     >
+                      <PlayerAvatar name={n} playerId={roster.find(p => p.name === n)?.id} url={roster.find(p => p.name === n)?.avatar_url} className="size-5 text-[10px]" />
                       {n}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>

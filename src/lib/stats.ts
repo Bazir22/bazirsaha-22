@@ -6,6 +6,8 @@ export const MIN_SCORE = 1;
 export const MAX_SCORE = 10;
 
 export interface RatingRow {
+  player_id?: string | null;
+  avatar_url?: string | null;
   player_name: string;
   avg_score: number;
   votes: number;
@@ -34,6 +36,8 @@ export function manOfTheMatch(rows: RatingRow[]): RatingRow | null {
 }
 
 export interface GoalRow {
+  player_id?: string | null;
+  avatar_url?: string | null;
   /** null = admin-added manual entry, not tied to a match */
   match_id: string | null;
   player_name: string;
@@ -41,6 +45,8 @@ export interface GoalRow {
 }
 
 export interface ScorerRow {
+  player_id?: string | null;
+  avatar_url?: string | null;
   player_name: string;
   goals: number;
   matches: number;
@@ -48,16 +54,16 @@ export interface ScorerRow {
 
 /** Sum goals per player across matches, most goals first (fewer matches wins ties). */
 export function topScorers(rows: GoalRow[]): ScorerRow[] {
-  const map = new Map<string, { name: string; goals: number; matches: Set<string> }>();
+  const map = new Map<string, { name: string; goals: number; matches: Set<string>; photo: Pick<ScorerRow, "player_id" | "avatar_url"> }>();
   for (const r of rows) {
-    const k = key(r.player_name);
-    const cur = map.get(k) ?? { name: r.player_name, goals: 0, matches: new Set<string>() };
+    const k = r.player_id ?? key(r.player_name);
+    const cur = map.get(k) ?? { name: r.player_name, goals: 0, matches: new Set<string>(), photo: { ...(r.player_id !== undefined ? { player_id: r.player_id } : {}), ...(r.avatar_url !== undefined ? { avatar_url: r.avatar_url } : {}) } };
     cur.goals += r.goals;
     if (r.match_id) cur.matches.add(r.match_id);
     map.set(k, cur);
   }
   return [...map.values()]
-    .map((v) => ({ player_name: v.name, goals: v.goals, matches: v.matches.size }))
+    .map((v) => ({ player_name: v.name, goals: v.goals, matches: v.matches.size, ...v.photo }))
     .sort((a, b) => b.goals - a.goals || a.matches - b.matches || a.player_name.localeCompare(b.player_name, "tr"));
 }
 

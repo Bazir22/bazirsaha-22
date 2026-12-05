@@ -14,6 +14,15 @@ vi.mock("@tanstack/react-start", () => ({
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
+    storage: { from: () => ({
+      download: async () => ({ data: new Blob([new Uint8Array([255,216,255,192,0,8,8,1,144,1,144,0])]), error: null }),
+      createSignedUploadUrl: async (path: string) => ({ data: { path, token: "test-upload-token" }, error: null }),
+      remove: async () => ({ error: null }),
+    }) },
+    rpc: async (_name: string, args: { p_signup_id: string }) => {
+      state.tables["signups"] = state.tables["signups"]?.filter(row => row["id"] !== args.p_signup_id) ?? [];
+      return { error: null };
+    },
     from(table: string) {
       state.touched.push(table);
       let operation = "select";
@@ -43,18 +52,20 @@ vi.mock("@/integrations/supabase/client.server", () => ({
   },
 }));
 
-import { adminBenchAll, adminPlaceSignup, adminDeleteRating, adminListRatings, adminRemoveScorer, adminResetRater, adminSetScorerGoals, adminUpdateRating, adminUpdateSignup } from "./admin.functions";
+import { adminPreparePlayerPhoto, adminRemoveSignup, adminBenchAll, adminPlaceSignup, adminDeleteRating, adminListRatings, adminRemoveScorer, adminResetRater, adminSetScorerGoals, adminUpdateRating, adminUpdateSignup } from "./admin.functions";
 import { topScorers } from "./stats";
 
 const pin = "unit-test-pin";
 const matchId = "f0000000-0000-4000-8000-000000000001";
 const otherMatch = "f0000000-0000-4000-8000-000000000002";
 const voteId = "f1000000-0000-4000-8000-000000000001";
+const playerId = "f3000000-0000-4000-8000-000000000001";
 beforeEach(() => {
   vi.stubEnv("ADMIN_PIN", pin);
   state.touched = [];
   state.tables = {
-    signups: [{ id: voteId, match_id: matchId, player_name: "Ali", avatar_path: null }],
+    players: [{ id: playerId, name: "Ali", photo_url: null }],
+    signups: [{ id: voteId, match_id: matchId, player_id: playerId, player_name: "Ali", avatar_path: null }],
     goals: [{ id: "g1", match_id: matchId, player_name: "Ali", goals: 2 }],
     manual_goals: [{ id: "g2", player_name: "Ali", goals: 1 }],
     ratings: [
@@ -85,11 +96,30 @@ describe("PIN-protected scorer and rating actions", () => {
     await expect(adminUpdateSignup({ data: { pin: "wrong", signupId: voteId, name: "Berat" } })).rejects.toThrow("Hatalı");
     expect(state.touched).toEqual([]);
   });
-  it("renames only the selected signup and stores a valid profile photo path", async () => {
-    const avatarPath = `avatars/${voteId}-f2000000-0000-4000-8000-000000000001.png`;
+  it("stores the photo on the player record, not the match or device", async () => {
+    const avatarPath = `player-photos/${playerId}-f2000000-0000-4000-8000-000000000001.jpg`;
     await adminUpdateSignup({ data: { pin, signupId: voteId, name: "Berat Azır", avatarPath } });
     expect(state.tables["signups"]?.[0]?.["player_name"]).toBe("Berat Azır");
-    expect(state.tables["signups"]?.[0]?.["avatar_path"]).toBe(avatarPath);
+    expect(state.tables["signups"]?.[0]?.["avatar_path"]).toBeNull();
+    expect(state.tables["players"]?.[0]?.["photo_url"]).toBe(avatarPath);
+  });
+  it("only the admin can request a photo upload", async () => {
+    await expect(adminPreparePlayerPhoto({ data: { pin: "wrong", signupId: voteId } })).rejects.toThrow("Hatalı");
+    expect(state.touched).toEqual([]);
+    const upload = await adminPreparePlayerPhoto({ data: { pin, signupId: voteId } });
+    expect(upload.path.startsWith(`player-photos/${playerId}-`)).toBe(true);
+  });
+  it("rejects a photo belonging to a different player ID", async () => {
+    await expect(adminUpdateSignup({ data: { pin, signupId: voteId, name: "Ali", avatarPath: `player-photos/${voteId}-f2000000-0000-4000-8000-000000000001.jpg` } })).rejects.toThrow("bu oyuncuya ait değil");
+    expect(state.tables["players"]?.[0]?.["photo_url"]).toBeNull();
+  });
+  it("removing a match signup keeps the player's permanent photo", async () => {
+    const player = state.tables["players"]?.[0];
+    if (!player) throw new Error("Missing player fixture");
+    player["photo_url"] = "player-photos/permanent.jpg";
+    await adminRemoveSignup({ data: { pin, signupId: voteId } });
+    expect(state.tables["signups"]).toEqual([]);
+    expect(player["photo_url"]).toBe("player-photos/permanent.jpg");
   });
   it("lists votes only for the selected match", async () => {
     const rows = await adminListRatings({ data: { pin, matchId } });

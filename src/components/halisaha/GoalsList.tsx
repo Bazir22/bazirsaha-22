@@ -1,5 +1,6 @@
 import type { GoalRow } from "@/lib/stats";
 import type { Signup } from "@/lib/lineup";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { cn } from "@/lib/utils";
 
 export function GoalsList({ goals, signups }: { goals: GoalRow[]; signups: Signup[] }) {
@@ -24,7 +25,7 @@ export function GoalsList({ goals, signups }: { goals: GoalRow[]; signups: Signu
                 >
                   {g.goals}
                 </span>
-                {g.player_name}
+                <PlayerAvatar name={g.player_name} playerId={g.player_id} url={g.avatar_url} className="size-6 text-xs" />{g.player_name}
               </li>
             );
           })}

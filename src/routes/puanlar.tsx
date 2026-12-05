@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Crown, Star } from "lucide-react";
 import { leaderboardsQuery } from "@/lib/queries";
-import { initials } from "@/lib/format";
+import { PlayerAvatar } from "@/components/halisaha/PlayerAvatar";
 import { cn } from "@/lib/utils";
 import { useLiveTables } from "@/hooks/use-live";
 
@@ -50,9 +50,7 @@ function RatingsPage() {
           {rows.map((r, i) => (
             <li key={r.player_name} className={cn("flex items-center gap-3 rounded-3xl border bg-card p-3", i === 0 ? "border-gold/40" : "border-border")}>
               <span className={cn("w-6 text-center font-digital text-sm font-black", i === 0 ? "text-gold" : "text-muted-foreground")}>{i + 1}</span>
-              <span className={cn("grid size-10 place-items-center rounded-full font-display font-bold", i === 0 ? "bg-gold text-gold-foreground" : "bg-secondary")}>
-                {initials(r.player_name)}
-              </span>
+              <PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className="size-10" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{r.player_name}</p>
                 <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">

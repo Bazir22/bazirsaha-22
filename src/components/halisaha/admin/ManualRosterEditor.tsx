@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { adminBenchAll, adminPlaceSignup, adminRemoveSignup } from "@/lib/admin.functions";
 import { benchAll, planRosterMove, type RosterTarget } from "@/lib/manual-roster";
 import { formationLines, type Position, type Signup } from "@/lib/lineup";
-import { initials } from "@/lib/format";
+import { PlayerAvatar } from "../PlayerAvatar";
 import { cn } from "@/lib/utils";
 
 function DropZone({ id, target, children }: { id: string; target: RosterTarget; children: ReactNode }) {
@@ -22,7 +22,7 @@ function Player({ row, disabled, highlight, onProfile, onRemove }: { row: Signup
   return <div ref={setNodeRef} data-roster-player={row.id} className={cn("flex min-h-14 min-w-0 items-center gap-1 rounded-lg px-1 py-2", isDragging && "opacity-30", highlight && "bg-primary/15 ring-2 ring-primary")}>
     <Button ref={setActivatorNodeRef} variant="ghost" size="icon" className="size-8 shrink-0 touch-none cursor-grab active:cursor-grabbing" disabled={disabled} {...attributes} {...listeners} aria-label={`${row.player_name} sürükle`} title="Oyuncuyu sürükle"><GripVertical className="size-4" /></Button>
     <Button variant="ghost" className="h-auto min-w-0 flex-1 justify-start gap-2 px-0 py-1 text-left" disabled={disabled} onClick={() => onProfile(row)} aria-label={`${row.player_name} profilini düzenle`}>
-      <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-xs font-bold">{row.avatar_url ? <img src={row.avatar_url} alt="" className="size-full object-cover" /> : initials(row.player_name)}</span>
+      <PlayerAvatar name={row.player_name} playerId={row.player_id} url={row.avatar_url} className="size-7 text-xs" />
       <span className="min-w-0 whitespace-normal break-words text-xs font-semibold">{row.player_name}</span>
     </Button>
     <Button variant="ghost" size="icon" className="size-7 shrink-0 text-muted-foreground" disabled={disabled} onClick={() => onRemove(row)} aria-label={`${row.player_name} listeden çıkar`} title="Listeden çıkar"><Trash2 className="size-3.5" /></Button>

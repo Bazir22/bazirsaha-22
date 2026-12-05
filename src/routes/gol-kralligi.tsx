@@ -4,7 +4,7 @@ import { Crown, Trophy } from "lucide-react";
 import { leaderboardsQuery } from "@/lib/queries";
 import { useLiveTables } from "@/hooks/use-live";
 import { topScorers } from "@/lib/stats";
-import { initials } from "@/lib/format";
+import { PlayerAvatar } from "@/components/halisaha/PlayerAvatar";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/gol-kralligi")({
@@ -56,7 +56,7 @@ function TopScorersPage() {
                       i === 1 ? "size-20 bg-gold text-2xl text-gold-foreground" : "size-16 bg-secondary text-xl",
                     )}
                   >
-                    {initials(r.player_name)}
+                    <PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className={i === 1 ? "size-20 text-2xl" : "size-16 text-xl"} />
                     {i === 1 && <Crown className="absolute -top-4 size-6 fill-gold text-gold" />}
                   </span>
                   <p className="mt-2 line-clamp-1 text-sm font-semibold">{r.player_name}</p>
@@ -92,7 +92,7 @@ function TopScorersPage() {
                   className="grid grid-cols-[2.5rem_1fr_4rem_4rem] items-center gap-2 border-b border-border px-4 py-3 last:border-0"
                 >
                   <span className={cn("font-digital text-sm font-black", i === 0 ? "text-gold" : "text-muted-foreground")}>{i + 1}</span>
-                  <span className="truncate font-semibold">{r.player_name}</span>
+                  <span className="flex min-w-0 items-center gap-2 font-semibold"><PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className="size-8" /><span className="truncate">{r.player_name}</span></span>
                   <span className="text-right text-sm text-muted-foreground tabular">{r.matches}</span>
                   <span className="text-right font-digital text-lg font-black text-primary tabular">{r.goals}</span>
                 </li>

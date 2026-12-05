@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getDeviceToken, removeMySignup } from "@/lib/device";
 import { TEAM_SHORT, type Signup } from "@/lib/lineup";
 import { Button } from "@/components/ui/button";
+import { PlayerAvatar } from "./PlayerAvatar";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,6 +54,7 @@ export function MyEntries({ entries, matchId }: { entries: Signup[]; matchId: st
             }
           />
           <div className="min-w-0 flex-1">
+            <PlayerAvatar name={s.player_name} playerId={s.player_id} url={s.avatar_url} className="float-left mr-2" />
             <p className="truncate font-semibold">{s.player_name}</p>
             <p className="text-xs text-muted-foreground">
               {s.is_substitute ? "Yedek kulübesinde" : `${TEAM_SHORT[s.team!]} takımda`} · bu cihazdan eklendi
