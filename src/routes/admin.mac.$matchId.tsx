@@ -133,7 +133,7 @@ function ManageMatch() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 pb-16 pt-4">
+    <main className="mx-auto max-w-6xl space-y-5 px-4 pb-16 pt-4">
       <div className="flex items-center justify-between">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link to="/admin">
@@ -147,7 +147,7 @@ function ManageMatch() {
         </Button>
       </div>
 
-      <header className="rounded-3xl border border-border bg-card-gradient p-5 shadow-card">
+      <header className="rounded-2xl border border-border bg-card-gradient p-5 shadow-card">
         <h1 className="font-display text-3xl font-extrabold uppercase leading-none">{match.title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {formatMatchDate(match.match_date)} · {formatTime(match.match_time)} · {match.field_name}
@@ -243,7 +243,7 @@ function ManageMatch() {
         }}
       />
 
-      <section className="rounded-3xl border border-border bg-card p-4">
+      <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold uppercase">
           <UserPlus className="size-4 text-primary" /> Oyuncu ekle
         </h2>
@@ -296,7 +296,7 @@ function ManageMatch() {
         </form>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-primary/25 bg-card-gradient p-4">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-card-gradient p-4">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold uppercase">
             <Scale className="size-4 text-primary" /> Adil Takım Dağıt

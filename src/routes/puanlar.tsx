@@ -28,7 +28,7 @@ function RatingsPage() {
   const topMotm = Math.max(0, ...rows.map((r) => r.motm));
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 pb-16 pt-6">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-6">
       <header>
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Tüm maçlar</p>
         <h1 className="flex items-center gap-2 font-display text-4xl font-extrabold uppercase leading-none sm:text-5xl">
@@ -40,7 +40,7 @@ function RatingsPage() {
       </header>
 
       {rows.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-border p-10 text-center">
           <Star className="mx-auto size-8 text-muted-foreground" />
           <p className="mt-3 font-display text-xl font-bold uppercase">Henüz puan yok</p>
           <p className="mt-1 text-sm text-muted-foreground">Maç sonrası maç sayfasından "Puan ver" ile başla.</p>
@@ -48,7 +48,7 @@ function RatingsPage() {
       ) : (
         <ol className="space-y-2">
           {rows.map((r, i) => (
-            <li key={r.player_name} className={cn("flex items-center gap-3 rounded-3xl border bg-card p-3", i === 0 ? "border-gold/40" : "border-border")}>
+            <li key={r.player_name} className={cn("flex items-center gap-3 rounded-2xl border bg-card p-3", i === 0 ? "border-gold/40" : "border-border")}>
               <span className={cn("w-6 text-center font-digital text-sm font-black", i === 0 ? "text-gold" : "text-muted-foreground")}>{i + 1}</span>
               <PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className="size-10" />
               <div className="min-w-0 flex-1">

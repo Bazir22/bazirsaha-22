@@ -12,8 +12,8 @@ export function MatchCard({ match, past = false }: { match: MatchSummary; past?:
       to="/mac/$matchId"
       params={{ matchId: match.id }}
       className={cn(
-        "group flex items-center gap-4 rounded-3xl border border-border bg-card p-3 pr-4 transition-all hover:border-primary/40 active:scale-[0.99]",
-        past && "opacity-60",
+        "group flex items-center gap-4 rounded-2xl border border-border bg-card p-3 pr-4 transition-all hover:border-primary/40 active:scale-[0.99]",
+        past && "opacity-85",
       )}
     >
       <div className="flex w-16 shrink-0 flex-col items-center rounded-2xl bg-secondary py-2">

@@ -108,7 +108,7 @@ function MatchPage() {
   )}`;
 
   return (
-    <main className="mx-auto max-w-3xl space-y-5 px-4 pb-32 pt-4">
+    <main className="mx-auto max-w-5xl space-y-5 px-4 pb-32 pt-4">
       <div className="flex items-center justify-between">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link to="/">
@@ -201,8 +201,8 @@ function MatchPage() {
       </section>
 
       {match.is_open && !started && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/85 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
-          <div className="mx-auto max-w-3xl">
+        <div className="match-sticky-action fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/85 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
+          <div className="mx-auto max-w-5xl">
             <Button variant="hero" size="xl" className="w-full" onClick={() => openJoin(null)}>
               <UserPlus className="size-5" />
               {lineup.isFull ? "Yedek Kulübesine Yazıl" : myEntries.length ? "Bir Arkadaşını Ekle" : "Maça Katıl"}

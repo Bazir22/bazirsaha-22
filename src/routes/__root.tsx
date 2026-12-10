@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black" },
-      { name: "theme-color", content: "#0f1f17" },
+      { name: "theme-color", content: "#0B1120" },
       { title: "BAZIRSAHA — Halı Saha Kadro, Skor ve Gol Krallığı" },
       { name: "description", content: "Halı saha maçını kur, kadroyu doldur, skoru, golleri ve oyuncu puanlarını takip et." },
       { property: "og:title", content: "BAZIRSAHA — Halı Saha Kadro, Skor ve Gol Krallığı" },
@@ -146,7 +146,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SiteHeader />
-      <Outlet />
+      <div id="app-content"><Outlet /></div>
       <Toaster position="top-center" theme="dark" richColors />
     </QueryClientProvider>
   );

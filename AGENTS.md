@@ -48,3 +48,5 @@ use the editor.
 
 - Draft screens read public draft state with realtime invalidation and a polling fallback; captain tokens stay out of public state and selection is committed through atomic SQL RPCs. Why: reconnecting spectators stay current without exposing captain credentials or trusting browser turn checks.
 - Player photos belong to players.photo_url (private storage paths); reads resolve avatars by player_id, including draft signup identities. Only PIN-checked signed uploads may replace a photo, with browser square resizing and server dimension validation; deleting a signup never deletes its player's photo. Why: portraits persist across matches without anonymous photo writes.
+
+- Shared visual tokens govern all screens; homepage responsive composition and the shared header/mobile navigation reuse existing queries and membership-free device identity. Why: redesigns must preserve match operations and PIN-only administration.

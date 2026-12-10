@@ -30,7 +30,7 @@ function TopScorersPage() {
   const podium = [second, first, third];
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 pb-16 pt-6">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-6">
       <header>
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Sezon tablosu</p>
         <h1 className="flex items-center gap-2 font-display text-4xl font-extrabold uppercase leading-none sm:text-5xl">
@@ -39,7 +39,7 @@ function TopScorersPage() {
       </header>
 
       {rows.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-border p-10 text-center">
           <Trophy className="mx-auto size-8 text-muted-foreground" />
           <p className="mt-3 font-display text-xl font-bold uppercase">Henüz gol yok</p>
           <p className="mt-1 text-sm text-muted-foreground">Yönetici maç sonu golleri girdiğinde sıralama burada oluşur.</p>
@@ -78,7 +78,7 @@ function TopScorersPage() {
             )}
           </section>
 
-          <section className="overflow-hidden rounded-3xl border border-border bg-card">
+          <section className="overflow-hidden rounded-2xl border border-border bg-card">
             <div className="grid grid-cols-[2.5rem_1fr_4rem_4rem] gap-2 border-b border-border px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               <span>#</span>
               <span>Oyuncu</span>

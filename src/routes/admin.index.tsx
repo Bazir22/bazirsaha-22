@@ -65,7 +65,7 @@ function Dashboard() {
   const today = todayIstanbul();
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 pb-16 pt-6">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-6">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-primary">Yönetici</p>
@@ -79,7 +79,7 @@ function Dashboard() {
         <Button asChild variant="secondary"><Link to="/admin/puanlar">Puanlar</Link></Button>
       </nav>
 
-      <section className="overflow-hidden rounded-3xl border border-border bg-card-gradient shadow-card">
+      <section className="overflow-hidden rounded-2xl border border-border bg-card-gradient shadow-card">
         <button
           type="button"
           onClick={() => setShowForm((s) => !s)}
@@ -134,7 +134,7 @@ function Dashboard() {
         {sorted.map((m) => (
           <div
             key={m.id}
-            className={cn("rounded-3xl border border-border bg-card p-3", m.match_date < today && "opacity-60")}
+            className={cn("rounded-2xl border border-border bg-card p-3", m.match_date < today && "opacity-60")}
           >
             <div className="flex items-center gap-3">
               <div className="flex w-14 shrink-0 flex-col items-center rounded-2xl bg-secondary py-1.5">

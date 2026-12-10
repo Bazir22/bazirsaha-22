@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 
 function Block({ value, label }: { value: number; label: string }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-center rounded-2xl bg-scoreboard px-1 py-2.5">
-      <span className="font-digital text-2xl font-black tabular text-scoreboard-digit sm:text-3xl">
+    <div className="flex min-w-0 flex-1 flex-col items-center rounded-xl border border-border bg-background/60 px-1 py-3">
+      <span className="font-digital text-2xl font-black tabular text-foreground sm:text-3xl">
         {String(value).padStart(2, "0")}
       </span>
       <span className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>

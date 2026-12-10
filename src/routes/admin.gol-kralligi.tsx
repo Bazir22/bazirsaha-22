@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin/gol-kralligi")({
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" },
   ] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(leaderboardsQuery()),
-  component: () => <AdminGate><main className="mx-auto max-w-3xl space-y-5 px-4 pb-16 pt-4">
+  component: () => <AdminGate><main className="mx-auto max-w-6xl space-y-5 px-4 pb-16 pt-4">
     <Button asChild variant="ghost" size="sm"><Link to="/admin"><ArrowLeft /> Panel</Link></Button>
     <h1 className="font-display text-3xl font-extrabold uppercase">Gol Krallığı</h1>
     <ScorersPanel />

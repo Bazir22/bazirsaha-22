@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 export function ManOfTheMatchCard({ row, label = "Maçın Adamı" }: { row: RatingRow; label?: string }) {
   return (
     <div className="relative overflow-hidden rounded-3xl border border-gold/40 bg-card-gradient p-4 shadow-card">
-      <div aria-hidden className="absolute -right-6 -top-6 size-28 rounded-full bg-gold/15 blur-2xl" />
       <div className="relative flex items-center gap-4">
         <span className="relative grid size-14 shrink-0 place-items-center rounded-full bg-gold font-display text-xl font-bold text-gold-foreground">
           <PlayerAvatar name={row.player_name} playerId={row.player_id} url={row.avatar_url} className="size-full text-xl" />

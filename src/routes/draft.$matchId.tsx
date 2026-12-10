@@ -19,5 +19,5 @@ export const Route = createFileRoute("/draft/$matchId")({
 function DraftPage() {
   const { matchId } = Route.useParams();
   const { token } = Route.useSearch();
-  return <main className="mx-auto max-w-4xl space-y-4 px-4 pb-12 pt-4"><Button asChild variant="ghost" size="sm"><Link to="/mac/$matchId" params={{ matchId }}><ArrowLeft /> Maça dön</Link></Button><DraftRoom matchId={matchId} token={token} /></main>;
+  return <main className="mx-auto max-w-6xl space-y-4 px-4 pb-12 pt-4"><Button asChild variant="ghost" size="sm"><Link to="/mac/$matchId" params={{ matchId }}><ArrowLeft /> Maça dön</Link></Button><DraftRoom matchId={matchId} token={token} /></main>;
 }

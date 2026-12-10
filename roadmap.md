@@ -18,3 +18,9 @@
 - [ ] Maç başına güvenli kaptan linkleri, ayarlanabilir diziliş ve tercih aşaması.
 - [ ] Canlı kaptan draftı: yazı-tura, dönüşümlü mevki seçimi, süre aşımı ve otomatik kadro kaydı.
 - [ ] Draft kuralları, iki kaptanlı gerçek kullanım ve mobil görünüm testleri.
+
+## Midnight Navy & Tangerine tasarımı
+- [ ] Tüm arayüzün lacivert/turuncu renklerini ve ortak kart/buton stilini uygula.
+- [ ] Masaüstü ana sayfa, yatay maç kartı, üçlü özet ve mobil mini kadroyu tamamla.
+- [ ] Üyeliksiz profil, sabit mobil menü ve tüm sayfa yerleşimlerini kontrol et.
+- [ ] Gerçek sayfa gezinmesini, mobil/masaüstü görünümünü ve mevcut testleri doğrula.

@@ -8,7 +8,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Halı Saha design system — floodlit night pitch: deep greens, lime accent, team blue/red. */
+/* Midnight Navy & Tangerine shared sports design system. */
 
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
@@ -76,75 +76,68 @@
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.155 0.022 160);
-  --foreground: oklch(0.97 0.012 140);
-  --card: oklch(0.2 0.028 160);
-  --card-foreground: oklch(0.97 0.012 140);
-  --popover: oklch(0.21 0.03 160);
-  --popover-foreground: oklch(0.97 0.012 140);
-  --primary: oklch(0.89 0.2 128);
-  --primary-foreground: oklch(0.2 0.045 150);
-  --secondary: oklch(0.26 0.032 160);
-  --secondary-foreground: oklch(0.95 0.012 140);
-  --muted: oklch(0.235 0.028 160);
-  --muted-foreground: oklch(0.72 0.03 150);
-  --accent: oklch(0.3 0.045 155);
-  --accent-foreground: oklch(0.97 0.012 140);
-  --destructive: oklch(0.64 0.22 25);
-  --destructive-foreground: oklch(0.98 0.01 25);
-  --border: oklch(0.97 0.02 140 / 9%);
-  --input: oklch(0.97 0.02 140 / 13%);
-  --ring: oklch(0.89 0.2 128 / 70%);
-
-  --team-blue: oklch(0.67 0.17 250);
-  --team-blue-foreground: oklch(0.99 0.005 250);
-  --team-red: oklch(0.65 0.22 25);
-  --team-red-foreground: oklch(0.99 0.005 25);
-  --pitch: oklch(0.43 0.115 148);
-  --pitch-stripe: oklch(0.475 0.125 148);
-  --pitch-line: oklch(0.97 0.02 140 / 70%);
-  --success: oklch(0.8 0.18 150);
-  --warning: oklch(0.83 0.16 80);
-  --warning-foreground: oklch(0.22 0.05 80);
-  --scoreboard: oklch(0.11 0.012 160);
-  --scoreboard-frame: oklch(0.3 0.04 155);
-  --scoreboard-digit: oklch(0.92 0.2 125);
-  --scoreboard-glow: oklch(0.89 0.2 128 / 55%);
-  --whatsapp: oklch(0.72 0.17 150);
-  --whatsapp-foreground: oklch(0.16 0.04 155);
-  --gold: oklch(0.84 0.15 85);
-  --gold-foreground: oklch(0.22 0.05 80);
-
-  --gradient-hero: linear-gradient(
-    180deg,
-    oklch(0.155 0.022 160 / 20%) 0%,
-    oklch(0.155 0.022 160 / 75%) 55%,
-    oklch(0.155 0.022 160) 100%
-  );
-  --gradient-card: linear-gradient(160deg, oklch(0.23 0.035 158), oklch(0.19 0.025 160));
-  --gradient-lime: linear-gradient(135deg, oklch(0.92 0.19 122), oklch(0.82 0.21 140));
-  --shadow-glow: 0 10px 40px -10px color-mix(in oklab, var(--primary) 55%, transparent);
-  --shadow-card: 0 20px 50px -25px oklch(0 0 0 / 70%);
-
-  --chart-1: oklch(0.89 0.2 128);
-  --chart-2: oklch(0.67 0.17 250);
-  --chart-3: oklch(0.65 0.22 25);
-  --chart-4: oklch(0.83 0.16 80);
-  --chart-5: oklch(0.72 0.03 150);
-  --sidebar: oklch(0.18 0.025 160);
-  --sidebar-foreground: oklch(0.97 0.012 140);
-  --sidebar-primary: oklch(0.89 0.2 128);
-  --sidebar-primary-foreground: oklch(0.2 0.045 150);
-  --sidebar-accent: oklch(0.26 0.032 160);
-  --sidebar-accent-foreground: oklch(0.97 0.012 140);
-  --sidebar-border: oklch(0.97 0.02 140 / 9%);
-  --sidebar-ring: oklch(0.89 0.2 128 / 70%);
+  --radius: 0.75rem;
+  --background: #0B1120;
+  --foreground: #F8FAFC;
+  --card: #111827;
+  --card-foreground: var(--foreground);
+  --popover: #1E293B;
+  --popover-foreground: var(--foreground);
+  --primary: #FF6B00;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1E293B;
+  --secondary-foreground: var(--foreground);
+  --muted: #1C2638;
+  --muted-foreground: #94A3B8;
+  --accent: #263448;
+  --accent-foreground: var(--foreground);
+  --destructive: #F05252;
+  --destructive-foreground: #FFFFFF;
+  --border: #FFFFFF1A;
+  --input: #FFFFFF26;
+  --ring: #FF6B00B3;
+  --team-blue: #38A6F8;
+  --team-blue-foreground: #FFFFFF;
+  --team-red: #F05252;
+  --team-red-foreground: #FFFFFF;
+  --pitch: #116347;
+  --pitch-stripe: #167552;
+  --pitch-line: #D5F4E6B3;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --warning-foreground: #0B1120;
+  --scoreboard: #0B1120;
+  --scoreboard-frame: #263448;
+  --scoreboard-digit: #F8FAFC;
+  --scoreboard-glow: #FF6B004D;
+  --whatsapp: #10B981;
+  --whatsapp-foreground: #FFFFFF;
+  --gold: #F59E0B;
+  --gold-foreground: #0B1120;
+  --gradient-hero: linear-gradient(90deg, #0B1120F2 0%, #0B1120B3 45%, #0B112033 100%), linear-gradient(0deg, #0B1120 0%, #0B112000 65%);
+  --gradient-card: linear-gradient(125deg, #182234, #111827 70%);
+  --gradient-lime: linear-gradient(115deg, #FF6B00, #FF5722);
+  --gradient-progress: linear-gradient(90deg, #FF6B00, #F59E0B);
+  --shadow-glow: 0 8px 28px -8px #FF6B0066;
+  --shadow-card: 0 12px 35px -20px #00000080;
+  --chart-1: var(--primary);
+  --chart-2: var(--team-blue);
+  --chart-3: var(--team-red);
+  --chart-4: var(--gold);
+  --chart-5: var(--success);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @utility font-display {
   font-family: var(--font-display);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 @utility bg-hero-fade {
@@ -179,12 +172,12 @@
 
 @utility font-digital {
   font-family: var(--font-digital);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 @utility scoreboard-panel {
   background-color: var(--scoreboard);
-  background-image: linear-gradient(180deg, oklch(0.16 0.02 160), var(--scoreboard));
+  background-image: linear-gradient(180deg, var(--card), var(--scoreboard));
 }
 
 @utility scoreboard-dots {
@@ -361,3 +354,23 @@
 .draft-confetti i:nth-child(15) { left: 87%; animation-delay: 0.48s; }
 .draft-confetti i:nth-child(16) { left: 93%; animation-delay: 0.0s; }
 @media (prefers-reduced-motion: reduce) { .draft-coin, .draft-turn, .draft-confetti i { animation: none; } .draft-confetti { display: none; } }
+
+@utility bg-progress-gradient { background-image: var(--gradient-progress); }
+@layer base {
+  body { letter-spacing: 0; }
+  h1, h2, h3 { overflow-wrap: anywhere; }
+  [class*="tracking-"] { letter-spacing: 0; }
+  #app-content { min-height: calc(100dvh - 76px); }
+}
+.home-hero { min-height: 330px; }
+.home-summary { min-height: 200px; }
+.mini-pitch { aspect-ratio: 1.7; }
+@media (max-width: 767px) {
+  .home-hero { min-height: 280px; }
+  #app-content { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .match-sticky-action { bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .home-summary { min-height: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

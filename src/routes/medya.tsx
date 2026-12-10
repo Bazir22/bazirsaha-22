@@ -37,7 +37,7 @@ function MediaPage() {
   const qc = useQueryClient();
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 pb-16 pt-6">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 pb-16 pt-6">
       <header className="flex items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-primary">Gruptan</p>
@@ -54,14 +54,14 @@ function MediaPage() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="w-full rounded-3xl border border-dashed border-border p-10 text-center transition-colors hover:border-primary"
+          className="w-full rounded-2xl border border-dashed border-border p-10 text-center transition-colors hover:border-primary"
         >
           <Clapperboard className="mx-auto size-8 text-muted-foreground" />
           <p className="mt-3 font-display text-xl font-bold uppercase">Henüz paylaşım yok</p>
           <p className="mt-1 text-sm text-muted-foreground">Fotoğraflar ve maçın golleri.</p>
         </button>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((m) => (
             <MediaCard
               key={m.id}

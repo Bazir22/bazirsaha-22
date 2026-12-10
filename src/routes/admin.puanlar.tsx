@@ -23,7 +23,7 @@ function RatingsPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const id = selected ?? matches[0]?.id ?? "";
   const { data, isPending, error } = useQuery({ ...matchQuery(id), enabled: id.length > 0 });
-  return <main className="mx-auto max-w-3xl space-y-5 px-4 pb-16 pt-4">
+  return <main className="mx-auto max-w-6xl space-y-5 px-4 pb-16 pt-4">
     <Button asChild variant="ghost" size="sm"><Link to="/admin"><ArrowLeft /> Panel</Link></Button>
     <h1 className="font-display text-3xl font-extrabold uppercase">Puan Yönetimi</h1>
     <select aria-label="Puanları yönetilecek maç" className="h-11 w-full rounded-2xl border border-input bg-background px-3 text-sm" value={id} onChange={(event) => setSelected(event.target.value)}>
