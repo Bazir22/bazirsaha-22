@@ -10,6 +10,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [nativeUnavailable, setNativeUnavailable] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [seen, setSeen] = useState("");
   const query = useQuery({ queryKey: ["announcements"], queryFn: () => listAnnouncements(), staleTime: 15000, refetchInterval: 60000, refetchOnWindowFocus: true });
@@ -34,10 +35,10 @@ export function NotificationBell() {
         setBusy(true);
         try {
           if (enabled) { await disablePush(); setEnabled(false); setMessage("Bu cihazın telefon bildirimleri kapatıldı."); }
-          else { const status = await enablePush(() => { void query.refetch(); }, pushConfig.data); setEnabled(status === "registered"); setMessage(pushMessages[status]); }
+          else { const status = await enablePush(() => { void query.refetch(); }, pushConfig.data); setEnabled(status === "registered"); setNativeUnavailable(status === "native-unavailable"); setMessage(pushMessages[status]); }
         } catch (error) { setMessage(error instanceof Error ? error.message : "Bildirim kaydı tamamlanamadı."); }
         finally { setBusy(false); }
-      }}>{busy ? <Loader2 className="animate-spin" /> : enabled ? <BellOff /> : <Bell />}{enabled ? "Telefon bildirimlerini kapat" : "Telefon bildirimlerini aç"}</Button>{message && <p role="status" className="break-words text-xs leading-relaxed text-muted-foreground">{message}</p>}</div>
+      }}>{busy ? <Loader2 className="animate-spin" /> : enabled ? <BellOff /> : <Bell />}{enabled ? "Telefon bildirimlerini kapat" : "Telefon bildirimlerini aç"}</Button>{nativeUnavailable && <Button asChild variant="outline" size="sm" className="w-full"><a href="intent://bazirsaha-22.lovable.app/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fbazirsaha-22.lovable.app%2F;end">Chrome’da aç</a></Button>}{message && <p role="status" className="break-words text-xs leading-relaxed text-muted-foreground">{message}</p>}</div>
     </PopoverContent>
   </Popover>;
 }

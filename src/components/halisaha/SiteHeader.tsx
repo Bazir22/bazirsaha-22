@@ -33,7 +33,7 @@ export function SiteHeader() {
     </header>
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden" aria-label="Alt menü"><div className="grid h-[68px] grid-cols-5">
       <Button asChild variant="ghost" className="h-full min-w-0 flex-col gap-1 rounded-none px-0.5 text-[9px]"><Link to="/" activeOptions={{ exact: true }} activeProps={{ className: "text-primary" }}><CalendarDays className="size-5" />Maçlar</Link></Button>
-      <Button asChild variant="ghost" className="h-full min-w-0 flex-col gap-1 rounded-none px-0.5 text-[9px]"><Link to="/" hash="kadro-saha"><Goal className="size-5" />Kadro/Saha</Link></Button>
+      <Button asChild variant="ghost" className="h-full min-w-0 flex-col gap-1 rounded-none px-0.5 text-[9px]"><Link to="/puanlar" activeProps={{ className: "text-primary" }}><Star className="size-5" />Puan Tablosu</Link></Button>
       <Button asChild variant="ghost" className="h-full min-w-0 flex-col gap-1 rounded-none px-0.5 text-[9px]"><Link to="/gol-kralligi" activeProps={{ className: "text-primary" }}><Trophy className="size-5" />Gol Krallığı</Link></Button>
       <Button asChild variant="ghost" className="h-full min-w-0 flex-col gap-1 rounded-none px-0.5 text-[9px]"><Link to="/medya" activeProps={{ className: "text-primary" }}><Clapperboard className="size-5" />Medya/Galeri</Link></Button>
       <Button variant="ghost" className="h-full min-w-0 flex-col gap-1 rounded-none px-0.5 text-[9px]" onClick={() => setProfileOpen(true)}><UserRound className="size-5" />Profil</Button>

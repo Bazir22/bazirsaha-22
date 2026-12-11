@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   return builder;
 } }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => { state.touched = true; throw new Error("Should not access data"); } } }));
-import { adminSendAnnouncement } from "./admin.functions";
+import { adminSendAnnouncement, adminDeleteAnnouncement } from "./admin.functions";
 import { getWebPushConfig, pushRegistrationSchema } from "./notifications.functions";
 beforeEach(() => { state.touched = false; vi.stubEnv("ADMIN_PIN", "test-notification-pin"); });
 it("only PIN-verified administrators can broadcast announcements", async () => {
@@ -29,4 +29,9 @@ it("exposes only the four public Firebase browser fields, never sending credenti
   vi.stubEnv("FIREBASE_MESSAGING_API_KEY", "private-sending-key");
   vi.stubEnv("LOVABLE_API_KEY", "private-gateway-key");
   expect(await getWebPushConfig()).toEqual({ apiKey: "public-web-key", projectId: "test-project", appId: "1:123:web:abc", vapidKey: "public-vapid-key" });
+});
+
+it("rejects announcement deletion before accessing data when the PIN is wrong", async () => {
+  await expect(adminDeleteAnnouncement({ data: { pin: "wrong", id: "7eb09e95-98bb-4917-b618-8c5a672d47d9" } })).rejects.toThrow("Hatalı yönetici şifresi");
+  expect(state.touched).toBe(false);
 });

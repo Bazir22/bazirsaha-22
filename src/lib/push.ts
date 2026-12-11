@@ -1,9 +1,10 @@
 import { getDeviceToken } from "./device";
 import { registerPushDevice, removePushDevice } from "./notifications.functions";
 
-export type PushStatus = "registered" | "not-configured" | "unsupported" | "open-in-new-tab" | "denied" | "ios-home-screen";
+export type PushStatus = "registered" | "not-configured" | "unsupported" | "open-in-new-tab" | "denied" | "ios-home-screen" | "native-unavailable";
 export const pushMessages: Record<PushStatus, string> = {
   registered: "Bu cihazda bildirimler açık.",
+  "native-unavailable": "Bu APK’da telefon bildirim desteği yok. Chrome’da açıp bildirim izni verebilirsin; APK’dan bildirim almak için uygulama yeniden hazırlanmalı.",
   "not-configured": "Web bildirim ayarları eksik. Yönetici Firebase bağlantısında Include web push seçeneğini tamamlamalı.",
   unsupported: "Bu tarayıcı telefon bildirimlerini desteklemiyor.",
   "open-in-new-tab": "Bildirim izni için siteyi ayrı sekmede veya yayınlanan adreste aç.",
@@ -26,6 +27,7 @@ export async function enablePush(onNotification: () => void, webConfig: WebPushC
   const { Capacitor } = await import("@capacitor/core");
   if (Capacitor.isNativePlatform()) {
     if (Capacitor.getPlatform() !== "android") return "unsupported";
+    if (!Capacitor.isPluginAvailable("PushNotifications")) return "native-unavailable";
     const { PushNotifications } = await import("@capacitor/push-notifications");
     const permission = await PushNotifications.requestPermissions();
     if (permission.receive !== "granted") return "denied";

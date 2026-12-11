@@ -556,3 +556,14 @@ export const adminSendAnnouncement = createServerFn({ method: "POST" })
     }
     return { sent, failed, configured: true, deliveryError };
   });
+
+/** Removes the in-app announcement; already delivered OS notifications cannot be recalled. */
+export const adminDeleteAnnouncement = createServerFn({ method: "POST" })
+  .inputValidator((input: { pin: string; id: string }) => z.object({ pin, id: uuid }).parse(input))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.from("announcements").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

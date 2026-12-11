@@ -39,3 +39,9 @@
 - [x] iOS PWA izin/kayıt ve Android Capacitor token bağlantısı; eksik dış ayarları açıkça göster.
 - [x] Üç hedefli test; gerçek PIN girişinden duyuru gönderme ve zil menüsünde okuma; mobil/masaüstü taşma kontrolü.
 - [ ] Gerçek telefona bildirim teslimi: Firebase Include web push alanları ve mevcut Android APK’nın native Firebase yapılandırması gerekiyor.
+
+## Telefon bildirimi ve duyuru yönetimi
+- [x] Eksik Android bildirim desteğini çağırmadan kontrol et ve Chrome’da açma seçeneği sun.
+- [x] PIN korumalı duyuru silme ve onay penceresi ekle.
+- [x] Mobil alt menüde Saha yerine Puan Tablosu göster.
+- [ ] APK üzerinden gerçek teslim: mevcut APK’ya Android bildirim desteği eklenip yeniden paketlenmesi gerekiyor; Android kaynak projesi burada bulunmuyor.

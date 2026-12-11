@@ -1,21 +1,25 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellRing, Loader2, Send } from "lucide-react";
+import { BellRing, Loader2, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { adminSendAnnouncement } from "@/lib/admin.functions";
+import { adminSendAnnouncement, adminDeleteAnnouncement } from "@/lib/admin.functions";
 import { webPushConfigured } from "@/lib/push";
-import { getWebPushConfig } from "@/lib/notifications.functions";
+import { getWebPushConfig, listAnnouncements } from "@/lib/notifications.functions";
 import { useAdmin } from "../AdminGate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Textarea } from "@/components/ui/textarea";
 
 export function AnnouncementsPanel() {
   const { pin, handleError } = useAdmin();
   const send = useServerFn(adminSendAnnouncement);
   const qc = useQueryClient();
+  const remove = useServerFn(adminDeleteAnnouncement);
+  const announcements = useQuery({ queryKey: ["announcements"], queryFn: () => listAnnouncements(), refetchInterval: 15000, refetchOnWindowFocus: true });
+  const [deleting, setDeleting] = useState(false);
   const pushConfig = useQuery({ queryKey: ["web-push-config"], queryFn: () => getWebPushConfig(), staleTime: 60000 });
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -40,6 +44,25 @@ export function AnnouncementsPanel() {
       <Button type="submit" variant="hero" disabled={busy || !title.trim() || !body.trim()}>{busy ? <Loader2 className="animate-spin" /> : <Send />}Gönder</Button>
     </form>
     {result && <p role="status" className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{result}</p>}
+    <div className="space-y-3">
+      <h3 className="font-semibold">Gönderilen Duyurular</h3>
+      {announcements.isPending && <Loader2 className="size-5 animate-spin" />}
+      {announcements.isError && <p role="alert" className="text-sm text-destructive">Duyurular alınamadı.</p>}
+      {announcements.data?.length === 0 && <p className="text-sm text-muted-foreground">Henüz duyuru yok.</p>}
+      {announcements.data?.map(item => <div key={item.id} className="flex items-start gap-3 border-b border-border pb-3">
+        <div className="min-w-0 flex-1"><p className="break-words font-semibold">{item.title}</p><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{item.body}</p></div>
+        <AlertDialog><AlertDialogTrigger asChild><Button variant="ghost" size="icon" disabled={deleting} className="shrink-0 text-destructive" aria-label={`${item.title} duyurusunu sil`} title="Duyuruyu sil"><Trash2 /></Button></AlertDialogTrigger>
+          <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Duyuru silinsin mi?</AlertDialogTitle><AlertDialogDescription>“{item.title}” sitedeki bildirim listesinden kaldırılır. Telefona önceden ulaşan bildirimler geri alınamaz.</AlertDialogDescription></AlertDialogHeader>
+            <AlertDialogFooter><AlertDialogCancel>Vazgeç</AlertDialogCancel><AlertDialogAction disabled={deleting} onClick={async () => {
+              setDeleting(true);
+              try { await remove({ data: { pin, id: item.id } }); await qc.invalidateQueries({ queryKey: ["announcements"] }); toast.success("Duyuru silindi"); }
+              catch (error) { handleError(error); }
+              finally { setDeleting(false); }
+            }}>Sil</AlertDialogAction></AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>)}
+    </div>
     <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Telefon bildirim ayarları</summary><div className="mt-3 space-y-2 leading-relaxed">
       <p>Firebase bağlantısı: Lovable → Connectors → Firebase Cloud Messaging. Web için “Include web push” seçeneğinde Web API Key, App ID ve public VAPID key alanlarını tamamla. {pushConfig.isPending ? "Web ayarları kontrol ediliyor." : webPushConfigured(pushConfig.data) ? "Web ayarları hazır." : "Web ayarları henüz eksik."}</p>
       <p>iPhone: iOS 16.4 ve üstünde Safari → Ana Ekrana Ekle; uygulama simgesinden açıp zilden izin ver. Önizleme içinden izin istenemez.</p>
