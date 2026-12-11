@@ -51,3 +51,5 @@ use the editor.
 
 - Shared visual tokens govern all screens; homepage responsive composition and the shared header/mobile navigation reuse existing queries and membership-free device identity. Why: redesigns must preserve match operations and PIN-only administration.
 - The match location popover uses field_name as its short label, location as its full address, and the existing notes field as the location administrator note. Why: location settings persist without schema or server changes.
+- Announcements use public bounded reads; sending requires server-side PIN validation. FCM tokens remain private in push_devices with hashed per-device ownership and no anonymous table access. Why: account-free notifications must not expose device tokens or allow anonymous broadcasts.
+- The dedicated Firebase messaging worker uses /push/ scope, independent of the offline worker; web permission requires a top-level user gesture and native Android uses Capacitor token events. Why: preserve existing offline behavior and prevent preview permission failures.

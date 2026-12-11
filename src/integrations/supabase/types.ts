@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       draft_keys: {
         Row: {
           blue_hash: string
@@ -303,6 +325,31 @@ export type Database = {
           name?: string
           photo_url?: string | null
           position?: string | null
+        }
+        Relationships: []
+      }
+      push_devices: {
+        Row: {
+          id: string
+          owner_hash: string
+          platform: string
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          owner_hash: string
+          platform: string
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          owner_hash?: string
+          platform?: string
+          token?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -748,6 +795,11 @@ export type Database = {
           votes: number
         }[]
       }
+      register_push_device: {
+        Args: { p_device: string; p_platform: string; p_token: string }
+        Returns: undefined
+      }
+      remove_push_device: { Args: { p_device: string }; Returns: undefined }
       submit_ratings: {
         Args: {
           p_match_id: string

@@ -78,6 +78,13 @@
       "when": 1796362276209,
       "tag": "0010_player_owned_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796968900195,
+      "tag": "0011_announcements_and_private_push_devices",
+      "breakpoints": true
     }
   ]
 }

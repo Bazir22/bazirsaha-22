@@ -30,3 +30,11 @@
 - [ ] Masaüstü ana sayfa, yatay maç kartı, üçlü özet ve mobil mini kadroyu tamamla.
 - [ ] Üyeliksiz profil, sabit mobil menü ve tüm sayfa yerleşimlerini kontrol et.
 - [ ] Gerçek sayfa gezinmesini, mobil/masaüstü görünümünü ve mevcut testleri doğrula.
+
+## Yeni görünüm ve bildirimler
+- [x] İstenen yatay ana alan, canlı kadro, maç notu ve MVP/son maç özetleri.
+- [x] Kompakt başlık, zil, yeni mobil sekmeler ve konum bağlantısı.
+- [x] PIN korumalı duyuru gönderme, özel cihaz kayıtları ve FCM gönderimi.
+- [x] iOS PWA izin/kayıt ve Android Capacitor token bağlantısı; eksik dış ayarları açıkça göster.
+- [x] Üç hedefli test; gerçek PIN girişinden duyuru gönderme ve zil menüsünde okuma; mobil/masaüstü taşma kontrolü.
+- [ ] Gerçek telefona bildirim teslimi: Firebase Include web push alanları ve mevcut Android APK’nın native Firebase yapılandırması gerekiyor.

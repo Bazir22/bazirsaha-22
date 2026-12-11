@@ -511,3 +511,48 @@ export const adminDraftAction = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return keys as { blue?: string; red?: string };
   });
+
+// Firebase connection credentials are injected by Lovable's connector; never put them in the browser.
+export const adminSendAnnouncement = createServerFn({ method: "POST" })
+  .inputValidator((input: { pin: string; title: string; body: string }) => z.object({ pin, title: z.string().trim().min(1).max(80), body: z.string().trim().min(1).max(1000) }).parse(input))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.from("announcements").insert({ title: data.title, body: data.body });
+    if (error) throw new Error(error.message);
+    const apiKey = process.env["LOVABLE_API_KEY"];
+    const connectionKey = process.env["FIREBASE_MESSAGING_API_KEY"];
+    if (!apiKey || !connectionKey) return { sent: 0, failed: 0, configured: false, deliveryError: "" };
+    let sent = 0, failed = 0, cursor = "", deliveryError = "";
+    for (;;) {
+      let query = sb.from("push_devices").select("id,token,platform").order("id").limit(100);
+      if (cursor) query = query.gt("id", cursor);
+      const page = await query;
+      if (page.error) throw new Error(`Duyuru kaydedildi, cihaz listesi okunamadı: ${page.error.message}`);
+      const rows = page.data ?? [];
+      if (!rows.length) break;
+      for (let i = 0; i < rows.length; i += 10) await Promise.all(rows.slice(i, i + 10).map(async device => {
+        try {
+          const response = await fetch("https://connector-gateway.lovable.dev/firebase_messaging/v1/projects/_/messages:send", {
+            method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "X-Connection-Api-Key": connectionKey, "Content-Type": "application/json" },
+            body: JSON.stringify({ message: {
+              token: device.token,
+              data: { title: data.title, body: data.body, path: "/" },
+              ...(device.platform === "android" ? { notification: { title: data.title, body: data.body } } : { webpush: { headers: { Urgency: "high" } } }),
+            } }),
+          });
+          if (response.ok) { sent++; return; }
+          const body = await response.text();
+          console.error(`FCM send failed [${response.status}]: ${body}`);
+          failed++;
+          if (!deliveryError) deliveryError = `FCM [${response.status}]: ${body}`;
+          if ((response.status === 404 && body.includes("UNREGISTERED")) || (response.status === 400 && body.includes("INVALID_ARGUMENT"))) {
+            await sb.from("push_devices").delete().eq("id", device.id).eq("token", device.token);
+          }
+        } catch { failed++; if (!deliveryError) deliveryError = "Telefon bildirim servisine ulaşılamadı."; }
+      }));
+      cursor = rows[rows.length - 1]?.id ?? "";
+      if (rows.length < 100 || !cursor) break;
+    }
+    return { sent, failed, configured: true, deliveryError };
+  });

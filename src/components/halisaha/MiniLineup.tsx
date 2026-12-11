@@ -9,8 +9,8 @@ export function MiniLineup({ matchId }: { matchId: string }) {
   const { data } = useSuspenseQuery(matchQuery(matchId));
   const lineup = buildLineup(data.signups, data.match.capacity, data.match.formation_slots);
   const lines = formationLines(lineup.perTeam, lineup.formation);
-  return <section className="md:hidden">
-    <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 font-display text-xl font-bold uppercase"><Goal className="size-4 text-success" /> Saha dizilişi</h2><Link to="/mac/$matchId" params={{ matchId }} className="flex items-center gap-1 text-xs font-semibold text-primary">Kadroyu gör <ArrowUpRight className="size-3.5" /></Link></div>
+  return <section id="kadro-saha" className="min-w-0 scroll-mt-28">
+    <div className="mb-3 flex items-center justify-between"><h2 className="flex items-center gap-2 font-display text-xl font-bold uppercase"><Goal className="size-4 text-success" /> Canlı kadro dizilişi</h2><Link to="/mac/$matchId" params={{ matchId }} className="flex items-center gap-1 text-xs font-semibold text-primary">Kadroyu gör <ArrowUpRight className="size-3.5" /></Link></div>
     <Link to="/mac/$matchId" params={{ matchId }} aria-label="Maç kadrosunu aç" className="mini-pitch pitch-surface relative grid grid-cols-2 overflow-hidden rounded-2xl border border-pitch-line/30 p-3">
       <div aria-hidden className="pointer-events-none absolute inset-2 rounded-lg border border-pitch-line/50" />
       <div aria-hidden className="pointer-events-none absolute inset-y-2 left-1/2 border-l border-pitch-line/50" />

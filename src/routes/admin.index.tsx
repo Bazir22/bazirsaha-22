@@ -8,6 +8,7 @@ import { matchesQuery } from "@/lib/queries";
 import { useLiveMatches } from "@/hooks/use-live";
 import { createMatch, deleteMatch, updateMatch } from "@/lib/admin.functions";
 import { AdminGate, AdminLogoutButton, useAdmin } from "@/components/halisaha/AdminGate";
+import { AnnouncementsPanel } from "@/components/halisaha/admin/AnnouncementsPanel";
 import { MatchForm } from "@/components/halisaha/MatchForm";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,8 @@ function Dashboard() {
         <Button asChild variant="secondary"><Link to="/admin/gol-kralligi">Gol Krallığı</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/puanlar">Puanlar</Link></Button>
       </nav>
+
+      <AnnouncementsPanel />
 
       <section className="overflow-hidden rounded-2xl border border-border bg-card-gradient shadow-card">
         <button
