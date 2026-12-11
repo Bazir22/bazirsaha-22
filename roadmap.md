@@ -51,3 +51,8 @@
 - [x] Paket kimliğini koru, temiz kaynak ZIP ve Türkçe kurulum yönergelerini hazırla; siteyi değiştirme.
 - [x] Yüklenen google-services.json dosyasını paket ve Firebase projesiyle doğrula; yeni kaynak ZIP'e ekle.
 - [ ] APK derlemesi ve telefona teslim: Android Studio ile derleme ve cihaz kontrolü gerekiyor.
+
+## Alan adi sonrasi Android paketi
+- [x] Android kaynak ve senkronize adresini bazirsaha.app olarak guncelle; Firebase ve uygulama kimligini koru.
+- [x] Surumu artir ve v3 kaynak ZIP ile kurulum adimlarini hazirla.
+- [ ] Yeni APKyi derleme ve telefonda uygulama icinde acilisi dogrulama: Android Studio ve fiziksel telefon gerekiyor.
