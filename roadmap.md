@@ -1,5 +1,11 @@
 # Roadmap
 
+## İstenen dört sınırlı düzeltme
+- [x] Masaüstü yatay başlık, geniş ana alan, maç kartı ve üçlü özet düzeni.
+- [x] Mobilde dört ana sekmeyi alt menüye topla ve haftanın oyuncusunu taşmadan göster.
+- [x] Kısa konum başlığından adres, yönetici notu ve Google Maps penceresini aç.
+- [x] Mevcut not alanını maç konum ayarlarına bağla; veritabanını değiştirme.
+
 - [ ] Oyuncu kimliğine bağlı kalıcı fotoğraflar, eski fotoğrafların taşınması ve yalnızca yönetici yüklemesi.
 - [ ] Tüm oyuncu görünümlerinde ortak avatar, 400×400 kare kırpma ve doğrulama.
 

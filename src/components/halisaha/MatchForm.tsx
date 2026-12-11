@@ -66,6 +66,9 @@ export function MatchForm({
           <Input className={inputCls} value={v.location ?? ""} maxLength={120} onChange={(e) => set("location", e.target.value)} placeholder="Kadıköy, İstanbul" />
         </Field>
       </div>
+      <Field label="Konum Yönetici Notu">
+        <Textarea className="rounded-2xl text-base" rows={2} maxLength={300} value={v.notes ?? ""} onChange={(e) => set("notes", e.target.value)} placeholder="Sahaya giriş, otopark veya buluşma bilgisi..." />
+      </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Tarih">
           <Input className={inputCls} type="date" required value={v.match_date} onChange={(e) => set("match_date", e.target.value)} />
@@ -99,9 +102,6 @@ export function MatchForm({
             ))}
           </div>
         </div>
-      </Field>
-      <Field label="Not (isteğe bağlı)">
-        <Textarea className="rounded-2xl text-base" rows={2} maxLength={300} value={v.notes ?? ""} onChange={(e) => set("notes", e.target.value)} placeholder="Krampon yasak, kişi başı 150₺..." />
       </Field>
       <Button type="submit" variant="hero" size="xl" className="w-full" disabled={busy || !v.field_name.trim()}>
         {busy && <Loader2 className="animate-spin" />} {submitLabel}
