@@ -44,4 +44,10 @@
 - [x] Eksik Android bildirim desteğini çağırmadan kontrol et ve Chrome’da açma seçeneği sun.
 - [x] PIN korumalı duyuru silme ve onay penceresi ekle.
 - [x] Mobil alt menüde Saha yerine Puan Tablosu göster.
-- [ ] APK üzerinden gerçek teslim: mevcut APK’ya Android bildirim desteği eklenip yeniden paketlenmesi gerekiyor; Android kaynak projesi burada bulunmuyor.
+- [ ] APK üzerinden gerçek teslim: yüklenen Android kaynakları hazırlandı; eşleşen google-services.json, Android Studio derlemesi ve gerçek telefon kontrolü bekleniyor.
+
+## Yüklenen Android paketi
+- [x] Eksik PushNotifications eklentisini bağla, Capacitor sürümlerini eşleştir ve Android bildirim iznini ekle.
+- [x] Paket kimliğini koru, temiz kaynak ZIP ve Türkçe kurulum yönergelerini hazırla; siteyi değiştirme.
+- [ ] Firebase Android yapılandırması: kullanıcı com.bazir.bazirsaha için google-services.json dosyasını sağlamalı.
+- [ ] APK derlemesi ve telefona teslim: Android Studio ile derleme ve cihaz kontrolü gerekiyor.
