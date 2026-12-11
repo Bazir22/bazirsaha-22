@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Bell, BellOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { listAnnouncements } from "@/lib/notifications.functions";
+import { getWebPushConfig, listAnnouncements } from "@/lib/notifications.functions";
 import { enablePush, disablePush, pushMessages } from "@/lib/push";
 
 export function NotificationBell() {
@@ -13,6 +13,7 @@ export function NotificationBell() {
   const [enabled, setEnabled] = useState(false);
   const [seen, setSeen] = useState("");
   const query = useQuery({ queryKey: ["announcements"], queryFn: () => listAnnouncements(), staleTime: 15000, refetchInterval: 60000, refetchOnWindowFocus: true });
+  const pushConfig = useQuery({ queryKey: ["web-push-config"], queryFn: () => getWebPushConfig(), enabled: open, staleTime: 60000 });
   useEffect(() => { setSeen(localStorage.getItem("hs_seen_announcement") ?? ""); }, []);
   const latest = query.data?.[0]?.id;
   const unread = Boolean(latest && seen !== latest);
@@ -29,11 +30,11 @@ export function NotificationBell() {
         {query.data?.length === 0 && <p className="text-sm text-muted-foreground">Henüz duyuru yok.</p>}
         <ul className="space-y-4">{query.data?.map(item => <li key={item.id} className="border-b border-border pb-3 last:border-0 last:pb-0"><h3 className="break-words text-sm font-bold">{item.title}</h3><p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">{item.body}</p><time className="mt-2 block text-[10px] text-muted-foreground">{new Date(item.created_at).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time></li>)}</ul>
       </div>
-      <div className="space-y-2 border-t border-border p-4"><Button variant={enabled ? "outline" : "hero"} size="sm" className="w-full" disabled={busy} onClick={async () => {
+      <div className="space-y-2 border-t border-border p-4"><Button variant={enabled ? "outline" : "hero"} size="sm" className="w-full" disabled={busy || pushConfig.isLoading} onClick={async () => {
         setBusy(true);
         try {
           if (enabled) { await disablePush(); setEnabled(false); setMessage("Bu cihazın telefon bildirimleri kapatıldı."); }
-          else { const status = await enablePush(() => { void query.refetch(); }); setEnabled(status === "registered"); setMessage(pushMessages[status]); }
+          else { const status = await enablePush(() => { void query.refetch(); }, pushConfig.data); setEnabled(status === "registered"); setMessage(pushMessages[status]); }
         } catch (error) { setMessage(error instanceof Error ? error.message : "Bildirim kaydı tamamlanamadı."); }
         finally { setBusy(false); }
       }}>{busy ? <Loader2 className="animate-spin" /> : enabled ? <BellOff /> : <Bell />}{enabled ? "Telefon bildirimlerini kapat" : "Telefon bildirimlerini aç"}</Button>{message && <p role="status" className="break-words text-xs leading-relaxed text-muted-foreground">{message}</p>}</div>

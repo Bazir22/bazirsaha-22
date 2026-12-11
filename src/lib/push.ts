@@ -10,10 +10,19 @@ export const pushMessages: Record<PushStatus, string> = {
   denied: "Bildirim izni kapalı. Tarayıcının site ayarlarından izin verebilirsin.",
   "ios-home-screen": "iPhone’da bildirimler için Safari’den Ana Ekrana Ekle, ardından uygulamayı simgesinden aç (iOS 16.4+).",
 };
-export function webPushConfigured() {
-  return Boolean(import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_WEB_API_KEY"] && import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_PROJECT_ID"] && import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_APP_ID"] && import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_VAPID_KEY"]);
+export type WebPushConfig = { apiKey: string; projectId: string; appId: string; vapidKey: string };
+function bundledWebPushConfig(): WebPushConfig {
+  return {
+    apiKey: import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_WEB_API_KEY"] ?? "",
+    projectId: import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_PROJECT_ID"] ?? "",
+    appId: import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_APP_ID"] ?? "",
+    vapidKey: import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_VAPID_KEY"] ?? "",
+  };
 }
-export async function enablePush(onNotification: () => void): Promise<PushStatus> {
+export function webPushConfigured(config: WebPushConfig = bundledWebPushConfig()) {
+  return Boolean(config.apiKey && config.projectId && config.appId && config.vapidKey && config.appId.split(":")[1]);
+}
+export async function enablePush(onNotification: () => void, webConfig: WebPushConfig = bundledWebPushConfig()): Promise<PushStatus> {
   const { Capacitor } = await import("@capacitor/core");
   if (Capacitor.isNativePlatform()) {
     if (Capacitor.getPlatform() !== "android") return "unsupported";
@@ -41,21 +50,21 @@ export async function enablePush(onNotification: () => void): Promise<PushStatus
   if (window.top !== window.self) return "open-in-new-tab";
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (ios && !window.matchMedia("(display-mode: standalone)").matches) return "ios-home-screen";
-  if (!webPushConfigured()) return "not-configured";
+  if (!webPushConfigured(webConfig)) return "not-configured";
   if (!("Notification" in window) || !("serviceWorker" in navigator)) return "unsupported";
   const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   if (permission !== "granted") return "denied";
   const { isSupported, getMessaging, getToken, onMessage } = await import("firebase/messaging");
   if (!(await isSupported())) return "unsupported";
-  const appId = String(import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_APP_ID"]);
-  const config = { apiKey: String(import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_WEB_API_KEY"]), projectId: String(import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_PROJECT_ID"]), appId, messagingSenderId: appId.split(":")[1] ?? "" };
+  const { appId } = webConfig;
+  const config = { apiKey: webConfig.apiKey, projectId: webConfig.projectId, appId, messagingSenderId: appId.split(":")[1] ?? "" };
   if (!config.messagingSenderId) return "not-configured";
   const { getApps, initializeApp } = await import("firebase/app");
   const app = getApps().find(a => a.name === "bazirsaha-push") ?? initializeApp(config, "bazirsaha-push");
   // Separate scope preserves the existing offline worker at /sw.js.
   const registration = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?${new URLSearchParams(config)}`, { scope: "/push/" });
   const messaging = getMessaging(app);
-  const token = await getToken(messaging, { vapidKey: String(import.meta.env["VITE_LOVABLE_CONNECTOR_FIREBASE_MESSAGING_VAPID_KEY"]), serviceWorkerRegistration: registration });
+  const token = await getToken(messaging, { vapidKey: webConfig.vapidKey, serviceWorkerRegistration: registration });
   if (!token) return "denied";
   await registerPushDevice({ data: { device: getDeviceToken(), token, platform: "web" } });
   onMessage(messaging, onNotification);

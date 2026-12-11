@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellRing, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { adminSendAnnouncement } from "@/lib/admin.functions";
 import { webPushConfigured } from "@/lib/push";
+import { getWebPushConfig } from "@/lib/notifications.functions";
 import { useAdmin } from "../AdminGate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ export function AnnouncementsPanel() {
   const { pin, handleError } = useAdmin();
   const send = useServerFn(adminSendAnnouncement);
   const qc = useQueryClient();
+  const pushConfig = useQuery({ queryKey: ["web-push-config"], queryFn: () => getWebPushConfig(), staleTime: 60000 });
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ export function AnnouncementsPanel() {
     </form>
     {result && <p role="status" className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{result}</p>}
     <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Telefon bildirim ayarları</summary><div className="mt-3 space-y-2 leading-relaxed">
-      <p>Firebase bağlantısı: Lovable → Connectors → Firebase Cloud Messaging. Web için “Include web push” seçeneğinde Web API Key, App ID ve public VAPID key alanlarını tamamla. {webPushConfigured() ? "Web ayarları hazır." : "Web ayarları henüz eksik."}</p>
+      <p>Firebase bağlantısı: Lovable → Connectors → Firebase Cloud Messaging. Web için “Include web push” seçeneğinde Web API Key, App ID ve public VAPID key alanlarını tamamla. {pushConfig.isPending ? "Web ayarları kontrol ediliyor." : webPushConfigured(pushConfig.data) ? "Web ayarları hazır." : "Web ayarları henüz eksik."}</p>
       <p>iPhone: iOS 16.4 ve üstünde Safari → Ana Ekrana Ekle; uygulama simgesinden açıp zilden izin ver. Önizleme içinden izin istenemez.</p>
       <p>Android APK: Capacitor Android projesine aynı Firebase projesinin google-services.json dosyasını ekle, Push Notifications eklentisini eşitle ve APK’yı yeniden oluştur. Bu site güncellemesi tek başına APK üretmez.</p>
       <p>Özel anahtarları mesajlara veya site koduna ekleme. Firebase bağlantısı gönderim anahtarlarını güvenle sağlar; bağlantı değişikliğinden sonra siteyi yeniden yayınla.</p>

@@ -32,6 +32,7 @@
 - [ ] Gerçek sayfa gezinmesini, mobil/masaüstü görünümünü ve mevcut testleri doğrula.
 
 ## Yeni görünüm ve bildirimler
+- [x] Bağlantıdaki genel Firebase web ayarlarını zil ve panel ekranına güvenli şekilde bağla.
 - [x] İstenen yatay ana alan, canlı kadro, maç notu ve MVP/son maç özetleri.
 - [x] Kompakt başlık, zil, yeni mobil sekmeler ve konum bağlantısı.
 - [x] PIN korumalı duyuru gönderme, özel cihaz kayıtları ve FCM gönderimi.

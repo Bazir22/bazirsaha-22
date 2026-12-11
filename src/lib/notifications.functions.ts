@@ -3,6 +3,14 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 
+// Only Firebase's public browser configuration crosses this boundary.
+export const getWebPushConfig = createServerFn({ method: "GET" }).handler(async () => ({
+  apiKey: process.env["FIREBASE_MESSAGING_WEB_API_KEY"] ?? "",
+  projectId: process.env["FIREBASE_MESSAGING_PROJECT_ID"] ?? "",
+  appId: process.env["FIREBASE_MESSAGING_APP_ID"] ?? "",
+  vapidKey: process.env["FIREBASE_MESSAGING_VAPID_KEY"] ?? "",
+}));
+
 function publicClient(url: string | undefined, key: string | undefined) {
   if (!url || !key) throw new Error("Bildirim bağlantısı kullanılamıyor.");
   return createClient<Database>(url, key, {
