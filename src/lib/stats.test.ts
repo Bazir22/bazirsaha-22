@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { cleanRatings, fairSplit, goalsAllowed, manOfTheMatch, playerTiers, topScorers, type SplitPlayer } from "./stats";
 
 describe("player tiers", () => {
-  it("keeps players with fewer than 3 votes new and out of percentile bands", () => {
+  it("keeps players with fewer than 5 votes new and out of percentile bands", () => {
     const tiers = playerTiers([
-      { player_id: "new", player_name: "Yeni", avg_score: 10, votes: 2 },
-      { player_id: "rated", player_name: "Oyuncu", avg_score: 5, votes: 3 },
+      { player_id: "new", player_name: "Yeni", avg_score: 10, votes: 4 },
+      { player_id: "rated", player_name: "Oyuncu", avg_score: 5, votes: 5 },
     ]);
     expect(tiers.get("new")).toBe("new");
     expect(tiers.get("rated")).toBe("gold");
   });
 
   it("assigns the top 20%, next 40%, and remaining 40% by average", () => {
-    const rows = Array.from({ length: 10 }, (_, i) => ({ player_id: String(i), player_name: String(i), avg_score: 10 - i, votes: 3 }));
+    const rows = Array.from({ length: 10 }, (_, i) => ({ player_id: String(i), player_name: String(i), avg_score: 10 - i, votes: 5 }));
     const tiers = playerTiers([...rows].reverse());
     expect(rows.map((row) => tiers.get(row.player_id))).toEqual([
       "gold", "gold", "silver", "silver", "silver", "silver", "bronze", "bronze", "bronze", "bronze",

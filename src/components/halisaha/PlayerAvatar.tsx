@@ -22,6 +22,7 @@ export function PlayerAvatar({ name, playerId, url, className }: { name: string;
   const tier = playerId ? tiers?.get(playerId) ?? "new" : "new";
   const hash = [...(playerId ?? name)].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 0);
   return <span data-player-tier={tier} className={cn("player-avatar relative inline-grid size-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold", colors[hash % colors.length], className)}>
+    {tier !== "new" && <span aria-hidden="true" className="player-avatar-frame"><span className="player-avatar-frame-glow" /></span>}
     <span className="grid size-full place-items-center overflow-hidden rounded-full">
       {url && failed !== url ? <img src={url} alt={name} className="size-full object-cover" onError={() => setFailed(url)} /> : initials(name)}
     </span>

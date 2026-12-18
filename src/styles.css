@@ -383,33 +383,67 @@
 
 /* Avatar-only frames: outside the portrait, independent of team/ownership rings. */
 :root {
-  --avatar-gold-gradient: linear-gradient(135deg, #FFE57A, #F5A623 45%, #FFF4B0 75%, #FFD34D);
-  --avatar-silver-gradient: linear-gradient(135deg, #F4F7FA, #9FAAB6 45%, #E8EDF2 75%, #BCC5CE);
-  --avatar-bronze-gradient: linear-gradient(135deg, #B68C70, #916B53 50%, #C29A7B);
-  --avatar-gold-glow: 0 0 7px 1px #F5A62355;
-  --avatar-silver-glow: 0 0 5px 1px #D1D9E533;
+  --avatar-gold-gradient: conic-gradient(#FFE568, #FF9800 22%, #FFDC42 45%, #FFFFFF 50%, #FFF2A0 55%, #F5A623 76%, #FFE568);
+  --avatar-silver-gradient: conic-gradient(#EAF6FF, #87A9CA 25%, #FFFFFF 50%, #BDDEFA 65%, #A1B9D0 85%, #EAF6FF);
+  --avatar-bronze-gradient: conic-gradient(#D7A27A, #AA6840 25%, #F4D3B7 50%, #C98E63 65%, #B47750 85%, #D7A27A);
 }
-.player-avatar:where([data-player-tier]:not([data-player-tier="new"]))::before {
+.player-avatar-frame {
+  --avatar-frame-gradient: var(--avatar-bronze-gradient);
+  --avatar-spin-duration: 9s;
+  --avatar-pulse-duration: 3s;
+  --avatar-glow-blur: 3px;
+  position: absolute;
+  inset: min(-3px, -8%);
+  border-radius: inherit;
+  pointer-events: none;
+  padding: max(3px, 8%);
+}
+.player-avatar-frame-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: inherit;
+  filter: blur(var(--avatar-glow-blur));
+}
+.player-avatar-frame::before, .player-avatar-frame-glow::before {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: 0;
   border-radius: inherit;
-  padding: 2px;
-  pointer-events: none;
-  background: var(--avatar-bronze-gradient);
+  padding: inherit;
+  background: var(--avatar-frame-gradient);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
 }
-.player-avatar[data-player-tier="gold"]::before {
-  background: var(--avatar-gold-gradient);
-  filter: drop-shadow(0 0 2px var(--gold));
-  animation: avatar-gold-shine 5s ease-in-out infinite;
+.player-avatar-frame::before {
+  z-index: 1;
+  animation: avatar-frame-spin var(--avatar-spin-duration) linear infinite;
 }
-.player-avatar[data-player-tier="gold"] { box-shadow: var(--avatar-gold-glow); }
-.player-avatar[data-player-tier="silver"]::before { background: var(--avatar-silver-gradient); }
-.player-avatar[data-player-tier="silver"] { box-shadow: var(--avatar-silver-glow); }
-.player-avatar[data-player-tier="bronze"]::before { opacity: .72; }
-/* Move the existing “Sen” ring beyond the 2px tier frame without resizing it. */
-.ring-primary:has(> .player-avatar[data-player-tier]:not([data-player-tier="new"])) { --tw-ring-offset-width: 5px; }
-@keyframes avatar-gold-shine { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .player-avatar[data-player-tier="gold"]::before { animation: none; } }
+.player-avatar-frame-glow::before {
+  animation: avatar-frame-pulse var(--avatar-pulse-duration) ease-in-out infinite;
+}
+.player-avatar[data-player-tier="gold"] > .player-avatar-frame {
+  --avatar-frame-gradient: var(--avatar-gold-gradient);
+  --avatar-spin-duration: 3s;
+  --avatar-pulse-duration: 1.2s;
+  --avatar-glow-blur: 5px;
+}
+.player-avatar[data-player-tier="gold"] > .player-avatar-frame::before {
+  animation: avatar-frame-spin var(--avatar-spin-duration) linear infinite, avatar-frame-sparkle 4.8s ease-in-out infinite;
+}
+.player-avatar[data-player-tier="silver"] > .player-avatar-frame {
+  --avatar-frame-gradient: var(--avatar-silver-gradient);
+  --avatar-spin-duration: 6s;
+  --avatar-pulse-duration: 2s;
+  --avatar-glow-blur: 4px;
+}
+/* The pitch's ownership ring remains outside the thicker tier frame. */
+.ring-primary:has(> .player-avatar[data-player-tier]:not([data-player-tier="new"])) { --tw-ring-offset-width: 7px; }
+@keyframes avatar-frame-spin { to { transform: rotate(360deg); } }
+@keyframes avatar-frame-pulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+@keyframes avatar-frame-sparkle { 0%, 68%, 85%, 100% { opacity: 1; } 76% { opacity: .72; } }
+@media (prefers-reduced-motion: reduce) {
+  .player-avatar-frame::before, .player-avatar-frame-glow::before,
+  .player-avatar[data-player-tier="gold"] > .player-avatar-frame::before { animation: none; }
+  .player-avatar-frame-glow::before { opacity: .75; }
+}
