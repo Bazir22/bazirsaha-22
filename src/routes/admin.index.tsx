@@ -76,6 +76,7 @@ function Dashboard() {
       </div>
 
       <nav className="flex flex-wrap gap-2" aria-label="Yönetici bölümleri">
+        <Button asChild variant="secondary"><Link to="/admin/kullanicilar">Kullanıcılar</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/gol-kralligi">Gol Krallığı</Link></Button>
         <Button asChild variant="secondary"><Link to="/admin/puanlar">Puanlar</Link></Button>
       </nav>

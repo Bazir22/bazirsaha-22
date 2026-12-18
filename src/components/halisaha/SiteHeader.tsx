@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Clapperboard, Goal, ShieldCheck, Star, Trophy, UserRound, MapPin } from "lucide-react";
+import { CalendarDays, Clapperboard, Goal, ShieldCheck, Star, Trophy, UserRound, MapPin, LogIn } from "lucide-react";
 import { useAdminPin } from "@/hooks/use-admin";
 import { Button } from "@/components/ui/button";
 import { ProfileSheet } from "./ProfileSheet";
@@ -26,6 +26,7 @@ export function SiteHeader() {
         <nav className="order-last col-span-2 hidden min-w-0 justify-self-center pb-2 md:block lg:order-none lg:col-span-1 lg:pb-0" aria-label="Bölümler"><ul className="flex gap-1 lg:gap-2">{TABS.map(({ to, label, icon: Icon, exact }) => <li key={to}><Button asChild variant="ghost" className="px-2 text-xs lg:px-2 lg:text-xs"><Link to={to} activeOptions={{ exact }} className="text-muted-foreground" activeProps={{ className: "bg-primary/10 text-primary" }}><Icon className="size-4" />{label}</Link></Button></li>)}<li><Button asChild variant="ghost" className="px-2 text-xs"><Link to="/" hash="hava-konum"><MapPin className="size-4" />Hava & Konum</Link></Button></li></ul></nav>
         <div className="flex shrink-0 items-center gap-1">
           <NotificationBell />
+          <Button asChild variant="glass" size="sm" className="rounded-lg"><Link to="/hesap"><LogIn /> Hesap</Link></Button>
           <Button asChild variant="glass" size="sm" className="rounded-lg"><Link to="/admin" activeProps={{ className: "border-primary/40 text-primary" }}><ShieldCheck />{pin ? "Panel" : "Yönetici"}</Link></Button>
           <Button variant="hero" size="icon" className="hidden rounded-lg md:inline-flex" aria-label="Profil" title="Profil" onClick={() => setProfileOpen(true)}><UserRound /></Button>
         </div>
