@@ -42,12 +42,48 @@ export const accountLogin = createServerFn({ method: "POST" })
     const { accountEmail, authPassword, publicClient, adminClient, sha256Hex } = await import("./accounts.server");
     const signIn = await publicClient().auth.signInWithPassword({ email: accountEmail(data.playerId), password: await authPassword(data.playerId, data.password) });
     if (signIn.error || !signIn.data.session) throw new Error("Şifre hatalı ya da bu oyuncunun hesabı yok.");
+    if (signIn.data.user?.app_metadata?.["pending"] === true) throw new Error("Hesabın yönetici onayı bekliyor. Onaylanınca giriş yapabilirsin.");
     const sb = await adminClient();
     const player = await sb.from("players").select("id, name").eq("id", data.playerId).maybeSingle();
     if (player.error || !player.data) throw new Error("Oyuncu bulunamadı.");
     // Logging in proves who you are, so this device may see the player's private stats (Wrapped, participation badges).
     await sb.from("player_devices").upsert({ player_id: data.playerId, token_hash: await sha256Hex(data.deviceToken) }, { onConflict: "player_id,token_hash", ignoreDuplicates: true });
     return {
+      session: { access_token: signIn.data.session.access_token, refresh_token: signIn.data.session.refresh_token },
+      player: { id: player.data.id, name: player.data.name },
+    };
+  });
+
+/**
+ * Anyone can open the account of an existing player themselves and choose their own password.
+ * If this device already joined a match as that player the account is active immediately;
+ * otherwise it waits for the admin's approval, so nobody can take over a friend's name.
+ */
+export const accountRegister = createServerFn({ method: "POST" })
+  .inputValidator((i: { playerId: string; password: string; deviceToken: string }) =>
+    z.object({ playerId: uuid, password: passwordSchema, deviceToken: z.string().min(16).max(128) }).parse(i))
+  .handler(async ({ data }) => {
+    const { accountEmail, authPassword, publicClient, adminClient, listAccountUsers, sha256Hex } = await import("./accounts.server");
+    const sb = await adminClient();
+    const player = await sb.from("players").select("id, name").eq("id", data.playerId).maybeSingle();
+    if (player.error || !player.data) throw new Error("Oyuncu bulunamadı.");
+    if ((await listAccountUsers()).some((a) => a.playerId === data.playerId)) throw new Error("Bu oyuncu için zaten hesap var. Sen değilsen yöneticiye haber ver.");
+    const tokenHash = await sha256Hex(data.deviceToken);
+    const proof = await sb.from("player_devices").select("player_id").eq("player_id", data.playerId).eq("token_hash", tokenHash).limit(1).maybeSingle();
+    if (proof.error) throw new Error("Hesap açılamadı.");
+    const verified = !!proof.data;
+    const password = await authPassword(data.playerId, data.password);
+    const created = await sb.auth.admin.createUser({
+      email: accountEmail(data.playerId), password, email_confirm: true,
+      app_metadata: { role: "player", player_id: data.playerId, pending: !verified },
+      user_metadata: { display_name: player.data.name },
+    });
+    if (created.error) throw new Error(/already|registered|exists/i.test(created.error.message) ? "Bu oyuncu için zaten hesap var." : "Hesap açılamadı.");
+    if (!verified) return { status: "pending" as const };
+    const signIn = await publicClient().auth.signInWithPassword({ email: accountEmail(data.playerId), password });
+    if (signIn.error || !signIn.data.session) throw new Error("Hesap açıldı ama giriş yapılamadı, giriş sayfasından dene.");
+    return {
+      status: "active" as const,
       session: { access_token: signIn.data.session.access_token, refresh_token: signIn.data.session.refresh_token },
       player: { id: player.data.id, name: player.data.name },
     };
@@ -95,7 +131,7 @@ export const adminListAccounts = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     assertAdminPin(data.pin);
     const { listAccountUsers } = await import("./accounts.server");
-    return (await listAccountUsers()).map((a) => ({ playerId: a.playerId, banned: !!a.bannedUntil && new Date(a.bannedUntil).getTime() > Date.now() }));
+    return (await listAccountUsers()).map((a) => ({ playerId: a.playerId, pending: a.pending, banned: !!a.bannedUntil && new Date(a.bannedUntil).getTime() > Date.now() }));
   });
 
 /** Creates the player's account or replaces its password. Any password of 3+ characters is accepted. */
@@ -110,16 +146,28 @@ export const adminSetPlayerPassword = createServerFn({ method: "POST" })
     const password = await authPassword(data.playerId, data.password);
     const existing = (await listAccountUsers()).find((a) => a.playerId === data.playerId);
     if (existing) {
-      const updated = await sb.auth.admin.updateUserById(existing.userId, { password, ban_duration: "none" });
+      const updated = await sb.auth.admin.updateUserById(existing.userId, { password, ban_duration: "none", app_metadata: { role: "player", player_id: data.playerId, pending: false } });
       if (updated.error) throw new Error("Şifre kaydedilemedi.");
     } else {
       const created = await sb.auth.admin.createUser({
         email: accountEmail(data.playerId), password, email_confirm: true,
-        app_metadata: { role: "player", player_id: data.playerId },
+        app_metadata: { role: "player", player_id: data.playerId, pending: false },
         user_metadata: { display_name: player.data.name },
       });
       if (created.error) throw new Error("Hesap açılamadı.");
     }
+    return { ok: true };
+  });
+
+export const adminApproveAccount = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; playerId: string }) => z.object({ pin: pinSchema, playerId: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertAdminPin(data.pin);
+    const { adminClient, listAccountUsers } = await import("./accounts.server");
+    const existing = (await listAccountUsers()).find((a) => a.playerId === data.playerId);
+    if (!existing) throw new Error("Hesap bulunamadı.");
+    const updated = await (await adminClient()).auth.admin.updateUserById(existing.userId, { app_metadata: { role: "player", player_id: data.playerId, pending: false } });
+    if (updated.error) throw new Error("Hesap onaylanamadı.");
     return { ok: true };
   });
 

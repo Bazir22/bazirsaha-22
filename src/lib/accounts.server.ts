@@ -50,7 +50,7 @@ export async function listAccountUsers() {
   if (error) throw new Error("Hesaplar yüklenemedi.");
   return data.users.flatMap((user) => {
     const playerId = user.app_metadata?.["player_id"];
-    return typeof playerId === "string" ? [{ userId: user.id, playerId, bannedUntil: user.banned_until ?? null }] : [];
+    return typeof playerId === "string" ? [{ userId: user.id, playerId, bannedUntil: user.banned_until ?? null, pending: user.app_metadata?.["pending"] === true }] : [];
   });
 }
 
@@ -61,6 +61,7 @@ export async function playerFromAccessToken(accessToken: string): Promise<{ id: 
   if (error || !data.user) return null;
   const playerId = data.user.app_metadata?.["player_id"];
   if (typeof playerId !== "string") return null;
+  if (data.user.app_metadata?.["pending"] === true) return null; // waiting for admin approval
   if (data.user.banned_until && new Date(data.user.banned_until).getTime() > Date.now()) return null;
   const player = await sb.from("players").select("id, name").eq("id", playerId).maybeSingle();
   if (player.error || !player.data) return null;

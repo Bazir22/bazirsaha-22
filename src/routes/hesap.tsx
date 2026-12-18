@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { LogOut, Sparkles, UserRound } from "lucide-react";
+import { LogIn, LogOut, Sparkles, UserPlus, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/hooks/use-account";
-import { LoginForm } from "@/components/halisaha/LoginDialog";
+import { LoginForm, RegisterForm } from "@/components/halisaha/LoginDialog";
 import { AccountPhotoButton } from "@/components/halisaha/AccountPhotoButton";
 import { AchievementsGrid } from "@/components/halisaha/AchievementsGrid";
 import { PlayerAvatar } from "@/components/halisaha/PlayerAvatar";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/hesap")({
 
 function AccountPage() {
   const { account, loading } = useAccount();
+  const [mode, setMode] = useState<"login" | "register">("login");
   return <main className="mx-auto max-w-md px-4 pb-24 pt-10">
     <section className="rounded-2xl border border-border bg-card p-6 shadow-xl">
       <div className="mb-6 flex items-center gap-3"><span className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary"><UserRound /></span><div><p className="text-xs font-bold uppercase tracking-widest text-primary">BAZIRSAHA</p><h1 className="font-display text-3xl font-extrabold">Hesabım</h1></div></div>
@@ -29,8 +31,12 @@ function AccountPage() {
         <Button variant="outline" className="w-full" onClick={async () => { const { error } = await supabase.auth.signOut(); if (error) toast.error("Çıkış yapılamadı."); else toast.success("Çıkış yapıldı."); }}><LogOut /> Çıkış yap</Button>
         <AchievementsGrid playerId={account.id} name={account.name} own />
       </div> : <>
-        <p className="mb-4 text-sm text-muted-foreground">Şifreni yöneticiden alabilirsin. Giriş yapınca fotoğrafını değiştirebilir ve Wrapped'ına her cihazdan ulaşabilirsin.</p>
-        <LoginForm />
+        <div className="mb-5 grid grid-cols-2 gap-2">
+          <Button type="button" variant={mode === "login" ? "hero" : "secondary"} onClick={() => setMode("login")}><LogIn /> Giriş yap</Button>
+          <Button type="button" variant={mode === "register" ? "hero" : "secondary"} onClick={() => setMode("register")}><UserPlus /> Hesap aç</Button>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">{mode === "login" ? "Giriş yapınca fotoğrafını değiştirebilir ve Wrapped'ına her cihazdan ulaşabilirsin." : "Adını seç, kendi şifreni belirle. Hesabın oyuncu profiline bağlanır."}</p>
+        {mode === "login" ? <LoginForm /> : <RegisterForm onDone={() => setMode("login")} />}
       </>}
       <p className="mt-5 text-center text-xs text-muted-foreground">Misafir olarak devam etmek için <Link to="/" className="font-semibold text-primary underline">maçlara dön</Link>. Hesap açmak zorunlu değildir.</p>
     </section>
