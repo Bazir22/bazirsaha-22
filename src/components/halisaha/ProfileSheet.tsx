@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Loader2, UserRound } from "lucide-react";
+import { CalendarDays, Loader2, Sparkles, UserRound } from "lucide-react";
 import { useDevice } from "@/hooks/use-device";
 import { matchesQuery, matchQuery, playersQuery } from "@/lib/queries";
 import { formatShortDate, formatTime } from "@/lib/format";
@@ -31,6 +31,7 @@ export function ProfileSheet({ open, onOpenChange }: { open: boolean; onOpenChan
         <PlayerAvatar name={playerName} playerId={playerId} url={player?.avatar_url ?? knownPlayer?.avatar_url} className="size-16 text-2xl" />
         <div><h2 className="font-display text-2xl font-bold">{playerName}</h2><p className="text-sm text-muted-foreground">BAZIRSAHA</p></div>
       </div>
+      {playerId && <Button asChild variant="hero" className="mt-6 w-full"><Link to="/wrapped/$playerId" params={{ playerId }} onClick={() => onOpenChange(false)}><Sparkles /> Wrapped'ımı gör</Link></Button>}
       {open && !loading && <AchievementsGrid playerId={playerId} name={playerName} />}
       <h3 className="mt-8 mb-3 font-display text-xl font-bold uppercase">Maçlarım</h3>
       {loading ? <Loader2 aria-label="Maçlar yükleniyor" className="animate-spin text-primary" /> : error ? <p className="text-sm text-destructive">Maçların yüklenemedi. Tekrar açarak deneyebilirsin.</p> : memberships.length > 0 ? <div className="space-y-3">{memberships.map(({ signup, match }) => match ? <Button key={signup.id} asChild variant="glass" className="h-auto w-full justify-start py-3">

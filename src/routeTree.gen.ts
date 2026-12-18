@@ -18,6 +18,7 @@ import { Route as AdminGolKralligiRouteImport } from './routes/admin.gol-krallig
 import { Route as AdminPuanlarRouteImport } from './routes/admin.puanlar'
 import { Route as DraftMatchIdRouteImport } from './routes/draft.$matchId'
 import { Route as MacMatchIdRouteImport } from './routes/mac.$matchId'
+import { Route as WrappedPlayerIdRouteImport } from './routes/wrapped.$playerId'
 import { Route as AdminMacMatchIdRouteImport } from './routes/admin.mac.$matchId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const MacMatchIdRoute = MacMatchIdRouteImport.update({
   path: '/mac/$matchId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WrappedPlayerIdRoute = WrappedPlayerIdRouteImport.update({
+  id: '/wrapped/$playerId',
+  path: '/wrapped/$playerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminMacMatchIdRoute = AdminMacMatchIdRouteImport.update({
   id: '/admin/mac/$matchId',
   path: '/admin/mac/$matchId',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/admin/puanlar': typeof AdminPuanlarRoute
   '/draft/$matchId': typeof DraftMatchIdRoute
   '/mac/$matchId': typeof MacMatchIdRoute
+  '/wrapped/$playerId': typeof WrappedPlayerIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/admin/puanlar': typeof AdminPuanlarRoute
   '/draft/$matchId': typeof DraftMatchIdRoute
   '/mac/$matchId': typeof MacMatchIdRoute
+  '/wrapped/$playerId': typeof WrappedPlayerIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/admin/puanlar': typeof AdminPuanlarRoute
   '/draft/$matchId': typeof DraftMatchIdRoute
   '/mac/$matchId': typeof MacMatchIdRoute
+  '/wrapped/$playerId': typeof WrappedPlayerIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/mac/$matchId': typeof AdminMacMatchIdRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/admin/puanlar'
     | '/draft/$matchId'
     | '/mac/$matchId'
+    | '/wrapped/$playerId'
     | '/admin/'
     | '/admin/mac/$matchId'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/admin/puanlar'
     | '/draft/$matchId'
     | '/mac/$matchId'
+    | '/wrapped/$playerId'
     | '/admin'
     | '/admin/mac/$matchId'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/admin/puanlar'
     | '/draft/$matchId'
     | '/mac/$matchId'
+    | '/wrapped/$playerId'
     | '/admin/'
     | '/admin/mac/$matchId'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   AdminPuanlarRoute: typeof AdminPuanlarRoute
   DraftMatchIdRoute: typeof DraftMatchIdRoute
   MacMatchIdRoute: typeof MacMatchIdRoute
+  WrappedPlayerIdRoute: typeof WrappedPlayerIdRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminMacMatchIdRoute: typeof AdminMacMatchIdRoute
 }
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MacMatchIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wrapped/$playerId': {
+      id: '/wrapped/$playerId'
+      path: '/wrapped/$playerId'
+      fullPath: '/wrapped/$playerId'
+      preLoaderRoute: typeof WrappedPlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/mac/$matchId': {
       id: '/admin/mac/$matchId'
       path: '/admin/mac/$matchId'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminPuanlarRoute: AdminPuanlarRoute,
   DraftMatchIdRoute: DraftMatchIdRoute,
   MacMatchIdRoute: MacMatchIdRoute,
+  WrappedPlayerIdRoute: WrappedPlayerIdRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminMacMatchIdRoute: AdminMacMatchIdRoute,
 }
