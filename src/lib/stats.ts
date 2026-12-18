@@ -33,6 +33,65 @@ export function playerTiers(rows: readonly RatingRow[]): ReadonlyMap<string, Pla
   return tiers;
 }
 
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  current: number;
+  target: number;
+  earned: boolean;
+  progress: number;
+  detail?: string;
+}
+
+export interface AchievementPlayer {
+  player_id?: string | null | undefined;
+  player_name: string;
+  goals: readonly GoalRow[];
+  ratings: readonly (RatingRow & { motm?: number })[];
+  participations: number;
+}
+
+/** Derived badges only: manual goals count toward totals, never toward a hat-trick. */
+export function achievementsFor(player: AchievementPlayer): Achievement[] {
+  const samePlayer = (row: { player_id?: string | null; player_name: string }) =>
+    player.player_id ? row.player_id === player.player_id : !row.player_id && key(row.player_name) === key(player.player_name);
+  const ownGoals = player.goals.filter(samePlayer);
+  const totalGoals = ownGoals.reduce((sum, row) => sum + row.goals, 0);
+  const perMatch = new Map<string, number>();
+  for (const row of ownGoals) if (row.match_id) perMatch.set(row.match_id, (perMatch.get(row.match_id) ?? 0) + row.goals);
+  const bestMatch = Math.max(0, ...perMatch.values());
+  const rating = player.ratings.find(samePlayer);
+  const votes = rating?.votes ?? 0;
+  const average = rating?.avg_score ?? 0;
+  const scorers = topScorers([...player.goals]);
+  const leader = scorers[0];
+  const isKing = !!leader && leader.goals > 0 && samePlayer(leader);
+  const badge = (id: string, name: string, description: string, value: number, target: number): Achievement => ({
+    id, name, description, current: Math.min(Math.max(0, value), target), target,
+    earned: value >= target, progress: Math.min(100, Math.max(0, value / target * 100)),
+  });
+  const badges = [
+    badge("first-goal", "İlk Gol", "Toplam 1 gol at.", totalGoals, 1),
+    badge("hat-trick", "Hat-trick", "Tek bir maçta 3 gol at.", bestMatch, 3),
+    badge("scorer", "Golcü", "Toplam 10 gole ulaş.", totalGoals, 10),
+    badge("goal-machine", "Gol Makinesi", "Toplam 25 gole ulaş.", totalGoals, 25),
+    badge("first-match", "İlk Maç", "1 maçın kadrosuna katıl.", player.participations, 1),
+    badge("regular", "Müdavim", "5 maçın kadrosuna katıl.", player.participations, 5),
+    badge("loyal", "Sadık", "10 maçın kadrosuna katıl.", player.participations, 10),
+    badge("fixture", "Demirbaş", "25 maçın kadrosuna katıl.", player.participations, 25),
+    badge("motm", "Maçın Adamı", "En az 1 kez Maçın Adamı seçil.", rating?.motm ?? 0, 1),
+    {
+      ...badge("popular", "Sevilen Oyuncu", "En az 5 oyla 8 ve üstü ortalama.", average, 8),
+      earned: votes >= 5 && average >= 8,
+      progress: Math.min(100, votes / 5 * 100, average / 8 * 100),
+      detail: `${Math.min(votes, 5)}/5 oy · ${average.toFixed(1)}/8 ortalama`,
+    },
+    badge("goal-king", "Gol Kralı", "Gol Krallığı tablosunda 1. sıraya çık.", isKing ? 1 : 0, 1),
+  ];
+  return badges.sort((a, b) => Number(b.earned) - Number(a.earned));
+}
+
 /** Keep only valid 1–10 scores for players other than the rater. */
 export function cleanRatings(rater: string, scores: Record<string, number | null | undefined>) {
   const out: Record<string, number> = {};

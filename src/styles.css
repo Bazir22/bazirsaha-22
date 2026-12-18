@@ -447,3 +447,14 @@
   .player-avatar[data-player-tier="gold"] > .player-avatar-frame::before { animation: none; }
   .player-avatar-frame-glow::before { opacity: .75; }
 }
+
+/* Shared achievements cards only. */
+:root { --achievement-gradient: linear-gradient(135deg, #FF6B002B, #F59E0B24 45%, #1E293B); }
+.achievement-earned { background: var(--achievement-gradient); }
+.achievement-earned::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 20%, #FFF3C41A 48%, transparent 72%);
+  animation: achievement-shimmer 7s ease-in-out infinite;
+}
+@keyframes achievement-shimmer { 0%, 100% { transform: translateX(-70%); opacity: 0; } 45%, 55% { opacity: .7; } 70% { transform: translateX(70%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .achievement-earned::before { animation: none; opacity: .3; } }

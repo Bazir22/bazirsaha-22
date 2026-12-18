@@ -1,5 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { cleanRatings, fairSplit, goalsAllowed, manOfTheMatch, playerTiers, topScorers, type SplitPlayer } from "./stats";
+import { achievementsFor, cleanRatings, fairSplit, goalsAllowed, manOfTheMatch, playerTiers, topScorers, type SplitPlayer } from "./stats";
+
+describe("achievements", () => {
+  const player = {
+    player_id: "p", player_name: "Oyuncu", participations: 0,
+    goals: [] as { player_id: string; player_name: string; match_id: string | null; goals: number }[],
+    ratings: [] as { player_id: string; player_name: string; votes: number; avg_score: number; motm: number }[],
+  };
+  it.each([["first-goal", 1], ["scorer", 10], ["goal-machine", 25]])("earns %s at %i total goals including manual goals", (id, target) => {
+    const make = (goals: number) => achievementsFor({ ...player, goals: [{ player_id: "p", player_name: "Oyuncu", match_id: null, goals }] }).find(b => b.id === id);
+    expect(make(Number(target) - 1)?.earned).toBe(false);
+    expect(make(Number(target))?.earned).toBe(true);
+  });
+  it("requires three goals in one match, not manual totals or separate matches", () => {
+    const goals = [{ player_id: "p", player_name: "Oyuncu", match_id: "m1", goals: 2 }, { player_id: "p", player_name: "Oyuncu", match_id: "m2", goals: 1 }, { player_id: "p", player_name: "Oyuncu", match_id: null, goals: 25 }];
+    expect(achievementsFor({ ...player, goals }).find(b => b.id === "hat-trick")?.earned).toBe(false);
+    expect(achievementsFor({ ...player, goals: [...goals, { ...goals[0]!, goals: 1 }] }).find(b => b.id === "hat-trick")?.earned).toBe(true);
+  });
+  it.each([["first-match", 1], ["regular", 5], ["loyal", 10], ["fixture", 25]])("earns %s at %i participations", (id, target) => {
+    expect(achievementsFor({ ...player, participations: Number(target) - 1 }).find(b => b.id === id)?.earned).toBe(false);
+    expect(achievementsFor({ ...player, participations: Number(target) }).find(b => b.id === id)?.earned).toBe(true);
+  });
+  it("requires one man-of-the-match award", () => {
+    expect(achievementsFor(player).find(b => b.id === "motm")?.earned).toBe(false);
+    expect(achievementsFor({ ...player, ratings: [{ player_id: "p", player_name: "Oyuncu", votes: 1, avg_score: 10, motm: 1 }] }).find(b => b.id === "motm")?.earned).toBe(true);
+  });
+  it("requires both five votes and an average of eight for popular", () => {
+    const make = (votes: number, avg_score: number) => achievementsFor({ ...player, ratings: [{ player_id: "p", player_name: "Oyuncu", votes, avg_score, motm: 0 }] }).find(b => b.id === "popular");
+    expect(make(4, 10)?.earned).toBe(false);
+    expect(make(5, 7.99)?.earned).toBe(false);
+    expect(make(5, 8)?.earned).toBe(true);
+  });
+  it("uses the same first place as the goal leaderboard", () => {
+    const goals = [{ player_id: "p", player_name: "Oyuncu", match_id: "m", goals: 1 }, { player_id: "q", player_name: "Diğer", match_id: "m", goals: 2 }];
+    expect(achievementsFor({ ...player, goals }).find(b => b.id === "goal-king")?.earned).toBe(false);
+    expect(achievementsFor({ ...player, goals: [goals[0]!] }).find(b => b.id === "goal-king")?.earned).toBe(true);
+  });
+});
 
 describe("player tiers", () => {
   it("keeps players with fewer than 5 votes new and out of percentile bands", () => {

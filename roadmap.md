@@ -56,3 +56,8 @@
 - [x] Android kaynak ve senkronize adresini bazirsaha.app olarak guncelle; Firebase ve uygulama kimligini koru.
 - [x] Surumu artir ve v3 kaynak ZIP ile kurulum adimlarini hazirla.
 - [ ] Yeni APKyi derleme ve telefonda uygulama icinde acilisi dogrulama: Android Studio ve fiziksel telefon gerekiyor.
+
+## Oyuncu başarımları
+- [ ] Mevcut verilerle 11 rozet ve güvenli, hafif katılım sayısı okuması.
+- [ ] Profilde ortak Başarımlar grid'i ve iki sıralamadan görüntüleme penceresi.
+- [ ] Mobil görünüm, hesaplama ve salt-okunur kullanım doğrulaması.

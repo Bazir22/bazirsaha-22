@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Crown, Star } from "lucide-react";
 import { leaderboardsQuery } from "@/lib/queries";
 import { PlayerAvatar } from "@/components/halisaha/PlayerAvatar";
+import { PlayerDetailsSheet, type PublicPlayer } from "@/components/halisaha/PlayerDetailsSheet";
 import { cn } from "@/lib/utils";
 import { useLiveTables } from "@/hooks/use-live";
 
@@ -22,6 +24,7 @@ export const Route = createFileRoute("/puanlar")({
 });
 
 function RatingsPage() {
+  const [selectedPlayer, setSelectedPlayer] = useState<PublicPlayer | null>(null);
   const { data } = useSuspenseQuery(leaderboardsQuery());
   useLiveTables(["ratings", "matches"], ["leaderboards"]);
   const rows = data.ratings;
@@ -52,7 +55,7 @@ function RatingsPage() {
               <span className={cn("w-6 text-center font-digital text-sm font-black", i === 0 ? "text-gold" : "text-muted-foreground")}>{i + 1}</span>
               <PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className="size-10" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{r.player_name}</p>
+                <button type="button" aria-label={`${r.player_name} oyuncu profilini aç`} onClick={() => setSelectedPlayer(r)} className="block min-h-11 w-full truncate text-left font-semibold focus-visible:outline-2 focus-visible:outline-primary">{r.player_name}</button>
                 <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                   <span>{r.matches} maç · {r.votes} oy</span>
                   {r.motm > 0 && (
@@ -72,6 +75,7 @@ function RatingsPage() {
           ))}
         </ol>
       )}
+      <PlayerDetailsSheet player={selectedPlayer} onClose={() => setSelectedPlayer(null)} />
     </main>
   );
 }

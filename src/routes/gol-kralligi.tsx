@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Crown, Trophy } from "lucide-react";
 import { leaderboardsQuery } from "@/lib/queries";
 import { useLiveTables } from "@/hooks/use-live";
 import { topScorers } from "@/lib/stats";
 import { PlayerAvatar } from "@/components/halisaha/PlayerAvatar";
+import { PlayerDetailsSheet, type PublicPlayer } from "@/components/halisaha/PlayerDetailsSheet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/gol-kralligi")({
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/gol-kralligi")({
 });
 
 function TopScorersPage() {
+  const [selectedPlayer, setSelectedPlayer] = useState<PublicPlayer | null>(null);
   const { data } = useSuspenseQuery(leaderboardsQuery());
   useLiveTables(["goals", "manual_goals"], ["leaderboards"]);
   const rows = topScorers(data.goals);
@@ -59,7 +62,7 @@ function TopScorersPage() {
                     <PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className={i === 1 ? "size-20 text-2xl" : "size-16 text-xl"} />
                     {i === 1 && <Crown className="absolute -top-4 size-6 fill-gold text-gold" />}
                   </span>
-                  <p className="mt-2 line-clamp-1 text-sm font-semibold">{r.player_name}</p>
+                  <button type="button" aria-label={`${r.player_name} podyum profilini aç`} onClick={() => setSelectedPlayer(r)} className="mt-2 min-h-11 max-w-full truncate text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary">{r.player_name}</button>
                   <div
                     className={cn(
                       "mt-2 flex w-full flex-col items-center justify-center rounded-t-2xl border border-b-0 border-border scoreboard-panel",
@@ -92,7 +95,7 @@ function TopScorersPage() {
                   className="grid grid-cols-[2.5rem_1fr_4rem_4rem] items-center gap-2 border-b border-border px-4 py-3 last:border-0"
                 >
                   <span className={cn("font-digital text-sm font-black", i === 0 ? "text-gold" : "text-muted-foreground")}>{i + 1}</span>
-                  <span className="flex min-w-0 items-center gap-2 font-semibold"><PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className="size-8" /><span className="truncate">{r.player_name}</span></span>
+                  <button type="button" aria-label={`${r.player_name} oyuncu profilini aç`} onClick={() => setSelectedPlayer(r)} className="flex min-h-11 min-w-0 items-center gap-2 text-left font-semibold focus-visible:outline-2 focus-visible:outline-primary"><PlayerAvatar name={r.player_name} playerId={r.player_id} url={r.avatar_url} className="size-8" /><span className="truncate">{r.player_name}</span></button>
                   <span className="text-right text-sm text-muted-foreground tabular">{r.matches}</span>
                   <span className="text-right font-digital text-lg font-black text-primary tabular">{r.goals}</span>
                 </li>
@@ -101,6 +104,7 @@ function TopScorersPage() {
           </section>
         </>
       )}
+      <PlayerDetailsSheet player={selectedPlayer} onClose={() => setSelectedPlayer(null)} />
     </main>
   );
 }
