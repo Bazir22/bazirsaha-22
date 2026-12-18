@@ -15,6 +15,24 @@ export interface RatingRow {
 
 const key = (name: string) => name.trim().toLocaleLowerCase("tr-TR");
 
+export type PlayerTier = "new" | "gold" | "silver" | "bronze";
+
+/** Percentile bands use only players with at least three votes and an identity. */
+export function playerTiers(rows: readonly RatingRow[]): ReadonlyMap<string, PlayerTier> {
+  const tiers = new Map<string, PlayerTier>();
+  const eligible = rows.filter((row) => row.player_id && row.votes >= 3)
+    .sort((a, b) => b.avg_score - a.avg_score || (a.player_id ?? "").localeCompare(b.player_id ?? ""));
+  for (const row of rows) {
+    if (row.player_id) tiers.set(row.player_id, "new");
+  }
+  eligible.forEach((row, index) => {
+    if (!row.player_id) return;
+    const percentile = index / eligible.length;
+    tiers.set(row.player_id, percentile < 0.2 ? "gold" : percentile < 0.6 ? "silver" : "bronze");
+  });
+  return tiers;
+}
+
 /** Keep only valid 1–10 scores for players other than the rater. */
 export function cleanRatings(rater: string, scores: Record<string, number | null | undefined>) {
   const out: Record<string, number> = {};
