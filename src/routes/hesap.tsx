@@ -61,7 +61,7 @@ function AccountPage() {
         <form className="space-y-4" onSubmit={run}>
           <div className="space-y-2"><Label>Giriş adı</Label><Input required minLength={3} maxLength={24} autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} placeholder="Örn. berat22" /></div>
           {mode === "register" && <div className="space-y-2"><Label>Herkese görünen kullanıcı adı</Label><Input required minLength={2} maxLength={32} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Örn. Berat Azır" /></div>}
-          <div className="space-y-2"><Label>Şifre</Label><Input required minLength={8} maxLength={72} type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="En az 8 karakter" /></div>
+          <div className="space-y-2"><Label>Şifre</Label><Input required minLength={6} maxLength={72} type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="En az 6 karakter" /></div>
           <Button className="w-full" variant="hero" disabled={busy}>{busy ? "İşleniyor..." : mode === "register" ? "Hesap oluştur" : "Giriş yap"}</Button>
         </form>
       </>}

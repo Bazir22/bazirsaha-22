@@ -26,7 +26,7 @@ export const createUsernameAccount = createServerFn({ method: "POST" })
   .inputValidator((input: { username: string; displayName: string; password: string }) => z.object({
     username: usernameSchema,
     displayName: z.string().trim().min(2).max(32),
-    password: z.string().min(8).max(72),
+    password: z.string().min(6).max(72),
   }).parse(input))
   .handler(async ({ data }) => {
     const sb = await adminClient();
@@ -66,7 +66,7 @@ export const adminSetAccountPassword = createServerFn({ method: "POST" })
   .inputValidator((input: { pin: string; userId: string; password: string }) => z.object({
     pin: pinSchema,
     userId: z.string().uuid(),
-    password: z.string().min(8).max(72),
+    password: z.string().min(6).max(72),
   }).parse(input))
   .handler(async ({ data }) => {
     assertAdminPin(data.pin);
