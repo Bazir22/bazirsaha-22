@@ -303,6 +303,58 @@ export type Database = {
           },
         ]
       }
+      media_uploads: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          kind: string
+          owner_hash: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          kind: string
+          owner_hash: string
+          storage_path: string
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          kind?: string
+          owner_hash?: string
+          storage_path?: string
+        }
+        Relationships: []
+      }
+      player_devices: {
+        Row: {
+          created_at: string
+          player_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          player_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          player_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_devices_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       players: {
         Row: {
           created_at: string
@@ -568,32 +620,60 @@ export type Database = {
       }
       _player_identity: { Args: { p_name: string }; Returns: string }
       _rebalance: { Args: { p_match_id: string }; Returns: undefined }
-      add_media: {
-        Args: {
-          p_added_by: string
-          p_kind: string
-          p_match_id: string
-          p_storage_path: string
-          p_title: string
-          p_url: string
-        }
-        Returns: {
-          added_by: string | null
-          created_at: string
-          id: string
-          kind: string
-          match_id: string | null
-          storage_path: string | null
-          title: string
-          url: string | null
-        }
-        SetofOptions: {
-          from: "*"
-          to: "media"
-          isOneToOne: true
-          isSetofReturn: false
-        }
-      }
+      add_media:
+        | {
+            Args: {
+              p_added_by: string
+              p_kind: string
+              p_match_id: string
+              p_storage_path: string
+              p_title: string
+              p_url: string
+            }
+            Returns: {
+              added_by: string | null
+              created_at: string
+              id: string
+              kind: string
+              match_id: string | null
+              storage_path: string | null
+              title: string
+              url: string | null
+            }
+            SetofOptions: {
+              from: "*"
+              to: "media"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
+        | {
+            Args: {
+              p_added_by: string
+              p_kind: string
+              p_match_id: string
+              p_storage_path: string
+              p_title: string
+              p_token: string
+              p_url: string
+            }
+            Returns: {
+              added_by: string | null
+              created_at: string
+              id: string
+              kind: string
+              match_id: string | null
+              storage_path: string | null
+              title: string
+              url: string | null
+            }
+            SetofOptions: {
+              from: "*"
+              to: "media"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
       admin_add_player: {
         Args: {
           p_match_id: string
@@ -625,6 +705,7 @@ export type Database = {
         Args: { p_action: string; p_match_id: string }
         Returns: Json
       }
+      admin_draft_advance: { Args: { p_match_id: string }; Returns: undefined }
       admin_draft_configure: {
         Args: {
           p_blue: string
@@ -659,7 +740,9 @@ export type Database = {
         Args: { p_assignments: Json; p_match_id: string }
         Returns: undefined
       }
-      draft_advance: { Args: { p_match_id: string }; Returns: undefined }
+      draft_advance:
+        | { Args: { p_match_id: string }; Returns: undefined }
+        | { Args: { p_match_id: string; p_token: string }; Returns: undefined }
       draft_identity: {
         Args: { p_match_id: string; p_token: string }
         Returns: string

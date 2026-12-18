@@ -42,9 +42,9 @@ export const draftIdentity = createServerFn({ method: "POST" })
     return team === "blue" || team === "red" ? team : null;
   });
 export const advanceDraft = createServerFn({ method: "POST" })
-  .inputValidator((input: { matchId: string }) => z.object({ matchId: id }).parse(input))
+  .inputValidator((input: { matchId: string; token: string }) => z.object({ matchId: id, token }).parse(input))
   .handler(async ({ data }) => {
-    const { error } = await publicClient().rpc("draft_advance", { p_match_id: data.matchId });
+    const { error } = await publicClient().rpc("draft_advance", { p_match_id: data.matchId, p_token: data.token });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { getDeviceToken, setLastName } from "@/lib/device";
+import { useDevice } from "@/hooks/use-device";
 import { PlayerAvatar } from "./PlayerAvatar";
 import type { Signup } from "@/lib/lineup";
 import { cleanRatings, MAX_SCORE, MIN_SCORE } from "@/lib/stats";
@@ -31,10 +32,12 @@ export function RatingSheet({
   const qc = useQueryClient();
   const [rater, setRater] = useState<string | null>(null);
   const [scores, setScores] = useState<Record<string, number>>({});
+  const { mine } = useDevice();
+  const eligiblePlayers = players.filter(p => mine.includes(p.id));
 
   useEffect(() => {
     if (!open) return;
-    const match = players.find((p) => p.player_name.toLocaleLowerCase("tr-TR") === suggestedName.toLocaleLowerCase("tr-TR"));
+    const match = eligiblePlayers.find((p) => p.player_name.toLocaleLowerCase("tr-TR") === suggestedName.toLocaleLowerCase("tr-TR"));
     setRater(match?.player_name ?? null);
     setScores({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,8 +85,9 @@ export function RatingSheet({
         <div className="space-y-5 overflow-y-auto px-4 pb-2">
           <div className="space-y-2">
             <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Sen kimsin?</p>
+            {eligiblePlayers.length === 0 && <p role="alert" className="text-sm text-warning">Puan vermek için bu maça bu cihazdan katılmış olmalısın.</p>}
             <div className="flex flex-wrap gap-1.5">
-              {players.map((p) => {
+              {eligiblePlayers.map((p) => {
                 const active = rater === p.player_name;
                 return (
                   <button

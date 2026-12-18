@@ -7,6 +7,7 @@ import { getWrappedStats } from "@/lib/wrapped.functions";
 import { renderWrappedImage, type WrappedCardData } from "@/lib/wrapped-image";
 import { achievementsFor, playerTiers, topScorers, type PlayerTier } from "@/lib/stats";
 import { formatShortDate } from "@/lib/format";
+import { getDeviceToken } from "@/lib/device";
 import { PlayerAvatar } from "@/components/halisaha/PlayerAvatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,7 @@ function WrappedPage() {
   const { playerId } = Route.useParams();
   const players = useQuery(playersQuery());
   const board = useQuery(leaderboardsQuery());
-  const stats = useQuery({ queryKey: ["wrapped", playerId], queryFn: () => getWrappedStats({ data: { playerId } }), staleTime: 30_000 });
+  const stats = useQuery({ queryKey: ["wrapped", playerId], queryFn: () => getWrappedStats({ data: { playerId, token: getDeviceToken() } }), staleTime: 30_000, retry: false });
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -204,7 +205,7 @@ function WrappedPage() {
 
   return <main className="mx-auto flex max-w-md flex-col items-center px-4 pb-28 pt-6">
     {loading ? <div className="flex items-center gap-2 py-24 text-sm text-muted-foreground" role="status"><Loader2 className="size-4 motion-safe:animate-spin" /> Wrapped hazırlanıyor</div>
-      : failed ? <div className="space-y-3 py-20 text-center"><p className="text-sm text-destructive">Wrapped yüklenemedi.</p><Button variant="outline" onClick={() => { void players.refetch(); void board.refetch(); void stats.refetch(); }}>Tekrar dene</Button></div>
+      : failed ? <div className="space-y-3 py-20 text-center"><p className="text-sm text-destructive">{stats.isError ? "Wrapped yalnızca oyuncunun maç kaydını oluşturduğun cihazda açılır." : "Wrapped yüklenemedi."}</p><Button variant="outline" onClick={() => { void players.refetch(); void board.refetch(); void stats.refetch(); }}>Tekrar dene</Button></div>
       : !player ? <div className="space-y-3 py-20 text-center"><p className="font-display text-2xl font-bold uppercase">Oyuncu bulunamadı</p><Button asChild variant="hero"><Link to="/">Ana sayfa</Link></Button></div>
       : stats.data && stats.data.matches === 0 ? <div className="space-y-3 py-20 text-center"><p className="font-display text-2xl font-bold uppercase">Henüz oynanmış maçın yok</p><p className="text-sm text-muted-foreground">İlk maçından sonra Wrapped'ın burada hazır olacak.</p><Button asChild variant="hero"><Link to="/">Maçlara bak</Link></Button></div>
       : <>

@@ -1,14 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-/** Public achievement aggregate only; never return signup rows or private fields. */
+/** Match participation is available only to the device that owns the player signup. */
 export const getAchievementParticipation = createServerFn({ method: "GET" })
-  .inputValidator((input: { playerId: string }) => z.object({ playerId: z.string().uuid() }).parse(input))
+  .inputValidator((input: { playerId: string; token: string }) => z.object({ playerId: z.string().uuid(), token: z.string().min(16).max(128) }).parse(input))
   .handler(async ({ data }) => {
+    const { assertPlayerOwnership } = await import("./player-ownership.server");
+    await assertPlayerOwnership(data.playerId, data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const matches = new Set<string>();
     let cursor: string | undefined;
-    // Indexed, one-player projection. Stop at the highest badge threshold.
     while (matches.size < 25) {
       let query = supabaseAdmin.from("signups").select("match_id")
         .eq("player_id", data.playerId).order("match_id").limit(100);

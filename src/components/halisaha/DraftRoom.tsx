@@ -8,6 +8,7 @@ import { draftIdentity, preferDraft, pickDraft } from "@/lib/draft.functions";
 import { draftPool, secondsLeft, type DraftPlayer, type Preference } from "@/lib/draft";
 import { POSITION_LABEL, POSITIONS, buildLineup, type Signup } from "@/lib/lineup";
 import { getDeviceToken } from "@/lib/device";
+import { useDevice } from "@/hooks/use-device";
 import { useNow } from "@/hooks/use-now";
 import { PlayerAvatar } from "./PlayerAvatar";
 import { PitchView } from "./PitchView";
@@ -20,7 +21,8 @@ const PREF_LABEL = { ...POSITION_LABEL, ANY: "Fark etmez" };
 export function DraftRoom({ matchId, token }: { matchId: string; token: string }) {
   const { data: state } = useSuspenseQuery(draftQuery(matchId));
   const qc = useQueryClient();
-  useDraftClock(matchId, state);
+  const { mine } = useDevice();
+  useDraftClock(matchId, state, token);
   const identify = useServerFn(draftIdentity);
   const prefer = useServerFn(preferDraft);
   const pick = useServerFn(pickDraft);
@@ -51,6 +53,7 @@ export function DraftRoom({ matchId, token }: { matchId: string; token: string }
     previous.current = next;
   }, [state?.revision]);
   const captain = state?.players.find(p => p.captain && p.team === team);
+  const ownPlayers = state?.players.filter(p => !p.captain && mine.includes(p.id)) ?? [];
   const preferredPlayer = captain ?? state?.players.find(p => p.id === playerId && !p.captain);
   const selection = captain?.id ?? playerId;
   const refresh = async () => { await qc.invalidateQueries({ queryKey: ["draft", matchId] }); };
@@ -90,9 +93,10 @@ export function DraftRoom({ matchId, token }: { matchId: string; token: string }
     {state.status === "preferences" && <section className="space-y-4 border-y border-border py-5">
       <div className="flex items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold uppercase">Mevki tercihin</h2><span role="timer" className="font-digital text-xl text-primary">{remaining === null ? "—" : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`}</span></div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {captain ? <div className="flex items-center gap-2 text-sm"><Crown className="size-4 text-gold" /> {captain.name}</div> : <Select value={playerId} onValueChange={v => { setPlayerId(v); setSaved(false); setPreference(state.players.find(p => p.id === v)?.preference ?? "ANY"); }} disabled={busy}><SelectTrigger aria-label="Adını seç"><SelectValue placeholder="Adını seç" /></SelectTrigger><SelectContent>{state.players.filter(p => !p.captain).map(p => <SelectItem key={p.id} value={p.id}><span className="flex items-center gap-2"><PlayerAvatar name={p.name} playerId={p.player_id} url={p.avatar_url} className="size-6 text-xs" />{p.name}</span></SelectItem>)}</SelectContent></Select>}
+        {captain ? <div className="flex items-center gap-2 text-sm"><Crown className="size-4 text-gold" /> {captain.name}</div> : <Select value={playerId} onValueChange={v => { setPlayerId(v); setSaved(false); setPreference(state.players.find(p => p.id === v)?.preference ?? "ANY"); }} disabled={busy}><SelectTrigger aria-label="Adını seç"><SelectValue placeholder="Adını seç" /></SelectTrigger><SelectContent>{ownPlayers.map(p => <SelectItem key={p.id} value={p.id}><span className="flex items-center gap-2"><PlayerAvatar name={p.name} playerId={p.player_id} url={p.avatar_url} className="size-6 text-xs" />{p.name}</span></SelectItem>)}</SelectContent></Select>}
         <Select value={preference} onValueChange={v => { if (v === "ANY" || POSITIONS.some(p => p === v)) { setPreference(v as Preference); setSaved(false); } }} disabled={busy}><SelectTrigger aria-label="Mevki tercihi"><SelectValue /></SelectTrigger><SelectContent>{([...POSITIONS.filter(p => state.slots.includes(p)), "ANY"] as Preference[]).map(p => <SelectItem key={p} value={p}>{PREF_LABEL[p]}</SelectItem>)}</SelectContent></Select>
       </div>
+      {!captain && ownPlayers.length === 0 && <p role="alert" className="text-sm text-warning">Tercih vermek için bu maça bu cihazdan katılmış olmalısın.</p>}
       <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm text-muted-foreground">{preferredPlayer ? `Kayıtlı tercih: ${PREF_LABEL[preferredPlayer.preference]}` : `${state.preference_seconds / 60} dakikalık tercih süresi`}</span><Button variant="hero" disabled={busy || !selection || remaining === 0} onClick={() => void submitPreference()}>{busy ? <Loader2 className="animate-spin" /> : saved ? <Check /> : null} Tercihimi kaydet</Button></div>
     </section>}
     {state.status === "coin" && <section className="py-6 text-center" aria-live="polite"><div className="draft-coin mx-auto mb-4 grid size-24 place-items-center rounded-full border-4 border-gold bg-gold/15 text-gold"><Crown className="size-10" /></div><h2 className="font-display text-3xl font-bold">Yazı mı, tura mı?</h2><p className="mt-2 text-muted-foreground">İlk seçim belirleniyor…</p></section>}

@@ -52,11 +52,11 @@ export const listAccountUsers = createServerFn({ method: "POST" })
     const { data: result, error } = await sb.auth.admin.listUsers({ page: 1, perPage: 1000 });
     if (error) throw new Error(error.message);
     return result.users
-      .filter((user) => user.user_metadata?.role !== "system")
+      .filter((user) => user.user_metadata?.["role"] !== "system")
       .map((user) => ({
         id: user.id,
-        username: String(user.user_metadata?.username ?? user.email?.split("@")[0] ?? ""),
-        displayName: String(user.user_metadata?.display_name ?? ""),
+        username: String(user.user_metadata?.["username"] ?? user.email?.split("@")[0] ?? ""),
+        displayName: String(user.user_metadata?.["display_name"] ?? ""),
         createdAt: user.created_at,
         bannedUntil: user.banned_until ?? null,
       }));

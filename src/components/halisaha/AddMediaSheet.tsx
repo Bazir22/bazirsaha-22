@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Link2, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getLastName, setLastName } from "@/lib/device";
+import { getDeviceToken, getLastName, setLastName } from "@/lib/device";
 import { detectKind, isImageFile } from "@/lib/media";
+import { prepareMediaUpload } from "@/lib/media-upload.functions";
 import type { MatchSummary } from "@/lib/matches.functions";
 import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -26,6 +28,7 @@ export function AddMediaSheet({
   defaultMatchId?: string;
 }) {
   const qc = useQueryClient();
+  const prepareUpload = useServerFn(prepareMediaUpload);
   const fileRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<"link" | "file">("link");
   const [title, setTitle] = useState("");
@@ -36,15 +39,16 @@ export function AddMediaSheet({
   const [progress, setProgress] = useState<number | null>(null);
 
   /** XHR so the upload bar can show real progress (supabase-js uses fetch). */
-  const uploadWithProgress = (path: string, f: File) =>
+  const uploadWithProgress = (path: string, uploadToken: string, f: File, contentType: string) =>
     new Promise<void>((resolve, reject) => {
       const base = import.meta.env["VITE_SUPABASE_URL"] as string;
       const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string;
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", `${base}/storage/v1/object/media/${path}`);
+      xhr.open("PUT", `${base}/storage/v1/object/upload/sign/media/${path}?token=${encodeURIComponent(uploadToken)}`);
       xhr.setRequestHeader("apikey", key);
       if (!key.startsWith("sb_")) xhr.setRequestHeader("Authorization", `Bearer ${key}`);
-      xhr.setRequestHeader("Content-Type", f.type || "application/octet-stream");
+      xhr.setRequestHeader("Content-Type", contentType);
+      xhr.setRequestHeader("x-upsert", "false");
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) setProgress(Math.round((e.loaded / e.total) * 100));
       };
@@ -74,10 +78,15 @@ export function AddMediaSheet({
         if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Dosya en fazla ${MAX_MB} MB olabilir`);
         const image = isImageFile(file);
         const ext = (file.name.split(".").pop() ?? (image ? "jpg" : "mp4")).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || (image ? "jpg" : "mp4");
-        storagePath = `${crypto.randomUUID()}.${ext.length < 2 ? (image ? "jpg" : "mp4") : ext}`;
+        const extension = ext.length < 2 ? (image ? "jpg" : "mp4") : ext;
+        const contentType = file.type || (image ? "image/jpeg" : "video/mp4");
+        const prepared = await prepareUpload({ data: {
+          token: getDeviceToken(), kind: image ? "photo" : "video", extension, contentType, fileSize: file.size,
+        } });
+        storagePath = prepared.path;
         setProgress(0);
         try {
-          await uploadWithProgress(storagePath, file);
+          await uploadWithProgress(storagePath, prepared.token, file, contentType);
         } finally {
           setProgress(null);
         }
@@ -91,6 +100,7 @@ export function AddMediaSheet({
         p_kind: kind,
         p_added_by: by.trim(),
         p_match_id: (matchId || null) as string,
+        p_token: getDeviceToken(),
       });
       if (error) throw new Error(error.message);
     },

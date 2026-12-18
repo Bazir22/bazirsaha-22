@@ -13,10 +13,12 @@ export interface WrappedStats {
 
 const EMPTY: WrappedStats = { matches: 0, wins: 0, draws: 0, losses: 0, firstMatchDate: null, topMate: null, bestMatch: null };
 
-/** Public aggregates for one player's Wrapped page. Never returns raw signup rows or private fields. */
+/** Private aggregates for the device that created this player's match signup. */
 export const getWrappedStats = createServerFn({ method: "GET" })
-  .inputValidator((input: { playerId: string }) => z.object({ playerId: z.string().uuid() }).parse(input))
+  .inputValidator((input: { playerId: string; token: string }) => z.object({ playerId: z.string().uuid(), token: z.string().min(16).max(128) }).parse(input))
   .handler(async ({ data }): Promise<WrappedStats> => {
+    const { assertPlayerOwnership } = await import("./player-ownership.server");
+    await assertPlayerOwnership(data.playerId, data.token);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const today = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10); // Türkiye = UTC+3
 

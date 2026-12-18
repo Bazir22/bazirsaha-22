@@ -18,7 +18,7 @@ export function DraftPanel({ matchId, signups }: { matchId: string; signups: Sig
   const { pin, handleError } = useAdmin();
   const qc = useQueryClient();
   const { data: state, isError } = useQuery(draftQuery(matchId));
-  useDraftClock(matchId, state);
+  useDraftClock(matchId, state, "", pin);
   const configure = useServerFn(adminConfigureDraft);
   const action = useServerFn(adminDraftAction);
   const [blue, setBlue] = useState("");

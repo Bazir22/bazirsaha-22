@@ -502,6 +502,16 @@ export const adminConfigureDraft = createServerFn({ method: "POST" })
     return keys as { blue: string; red: string };
   });
 
+export const adminAdvanceDraft = createServerFn({ method: "POST" })
+  .inputValidator((i: { pin: string; matchId: string }) => z.object({ pin, matchId: uuid }).parse(i))
+  .handler(async ({ data }) => {
+    assertPin(data.pin, process.env["ADMIN_PIN"]);
+    const sb = await admin();
+    const { error } = await sb.rpc("admin_draft_advance", { p_match_id: data.matchId });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const adminDraftAction = createServerFn({ method: "POST" })
   .inputValidator((i: { pin: string; matchId: string; action: "start" | "reset" | "cancel" | "links" }) => z.object({ pin, matchId: uuid, action: z.enum(["start", "reset", "cancel", "links"]) }).parse(i))
   .handler(async ({ data }) => {

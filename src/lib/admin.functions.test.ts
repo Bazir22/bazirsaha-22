@@ -15,7 +15,7 @@ vi.mock("@tanstack/react-start", () => ({
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     storage: { from: () => ({
-      download: async () => ({ data: new Blob([new Uint8Array([255,216,255,192,0,8,8,1,144,1,144,0])]), error: null }),
+      download: async () => ({ data: { arrayBuffer: async () => new Uint8Array([255,216,255,192,0,8,8,1,144,1,144,0]).buffer }, error: null }),
       createSignedUploadUrl: async (path: string) => ({ data: { path, token: "test-upload-token" }, error: null }),
       remove: async () => ({ error: null }),
     }) },
