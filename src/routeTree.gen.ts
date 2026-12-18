@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as GolKralligiRouteImport } from './routes/gol-kralligi'
+import { Route as HesapRouteImport } from './routes/hesap'
 import { Route as MedyaRouteImport } from './routes/medya'
 import { Route as PuanlarRouteImport } from './routes/puanlar'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminGolKralligiRouteImport } from './routes/admin.gol-kralligi'
+import { Route as AdminKullanicilarRouteImport } from './routes/admin.kullanicilar'
 import { Route as AdminPuanlarRouteImport } from './routes/admin.puanlar'
 import { Route as DraftMatchIdRouteImport } from './routes/draft.$matchId'
 import { Route as MacMatchIdRouteImport } from './routes/mac.$matchId'
@@ -29,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
 const GolKralligiRoute = GolKralligiRouteImport.update({
   id: '/gol-kralligi',
   path: '/gol-kralligi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HesapRoute = HesapRouteImport.update({
+  id: '/hesap',
+  path: '/hesap',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MedyaRoute = MedyaRouteImport.update({
@@ -49,6 +56,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminGolKralligiRoute = AdminGolKralligiRouteImport.update({
   id: '/admin/gol-kralligi',
   path: '/admin/gol-kralligi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminKullanicilarRoute = AdminKullanicilarRouteImport.update({
+  id: '/admin/kullanicilar',
+  path: '/admin/kullanicilar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminPuanlarRoute = AdminPuanlarRouteImport.update({
@@ -80,9 +92,11 @@ const AdminMacMatchIdRoute = AdminMacMatchIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/gol-kralligi': typeof GolKralligiRoute
+  '/hesap': typeof HesapRoute
   '/medya': typeof MedyaRoute
   '/puanlar': typeof PuanlarRoute
   '/admin/gol-kralligi': typeof AdminGolKralligiRoute
+  '/admin/kullanicilar': typeof AdminKullanicilarRoute
   '/admin/puanlar': typeof AdminPuanlarRoute
   '/draft/$matchId': typeof DraftMatchIdRoute
   '/mac/$matchId': typeof MacMatchIdRoute
@@ -93,9 +107,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/gol-kralligi': typeof GolKralligiRoute
+  '/hesap': typeof HesapRoute
   '/medya': typeof MedyaRoute
   '/puanlar': typeof PuanlarRoute
   '/admin/gol-kralligi': typeof AdminGolKralligiRoute
+  '/admin/kullanicilar': typeof AdminKullanicilarRoute
   '/admin/puanlar': typeof AdminPuanlarRoute
   '/draft/$matchId': typeof DraftMatchIdRoute
   '/mac/$matchId': typeof MacMatchIdRoute
@@ -107,9 +123,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/gol-kralligi': typeof GolKralligiRoute
+  '/hesap': typeof HesapRoute
   '/medya': typeof MedyaRoute
   '/puanlar': typeof PuanlarRoute
   '/admin/gol-kralligi': typeof AdminGolKralligiRoute
+  '/admin/kullanicilar': typeof AdminKullanicilarRoute
   '/admin/puanlar': typeof AdminPuanlarRoute
   '/draft/$matchId': typeof DraftMatchIdRoute
   '/mac/$matchId': typeof MacMatchIdRoute
@@ -122,9 +140,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/gol-kralligi'
+    | '/hesap'
     | '/medya'
     | '/puanlar'
     | '/admin/gol-kralligi'
+    | '/admin/kullanicilar'
     | '/admin/puanlar'
     | '/draft/$matchId'
     | '/mac/$matchId'
@@ -135,9 +155,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/gol-kralligi'
+    | '/hesap'
     | '/medya'
     | '/puanlar'
     | '/admin/gol-kralligi'
+    | '/admin/kullanicilar'
     | '/admin/puanlar'
     | '/draft/$matchId'
     | '/mac/$matchId'
@@ -148,9 +170,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/gol-kralligi'
+    | '/hesap'
     | '/medya'
     | '/puanlar'
     | '/admin/gol-kralligi'
+    | '/admin/kullanicilar'
     | '/admin/puanlar'
     | '/draft/$matchId'
     | '/mac/$matchId'
@@ -162,9 +186,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   GolKralligiRoute: typeof GolKralligiRoute
+  HesapRoute: typeof HesapRoute
   MedyaRoute: typeof MedyaRoute
   PuanlarRoute: typeof PuanlarRoute
   AdminGolKralligiRoute: typeof AdminGolKralligiRoute
+  AdminKullanicilarRoute: typeof AdminKullanicilarRoute
   AdminPuanlarRoute: typeof AdminPuanlarRoute
   DraftMatchIdRoute: typeof DraftMatchIdRoute
   MacMatchIdRoute: typeof MacMatchIdRoute
@@ -187,6 +213,13 @@ declare module '@tanstack/react-router' {
       path: '/gol-kralligi'
       fullPath: '/gol-kralligi'
       preLoaderRoute: typeof GolKralligiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hesap': {
+      id: '/hesap'
+      path: '/hesap'
+      fullPath: '/hesap'
+      preLoaderRoute: typeof HesapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/medya': {
@@ -215,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/gol-kralligi'
       fullPath: '/admin/gol-kralligi'
       preLoaderRoute: typeof AdminGolKralligiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/kullanicilar': {
+      id: '/admin/kullanicilar'
+      path: '/admin/kullanicilar'
+      fullPath: '/admin/kullanicilar'
+      preLoaderRoute: typeof AdminKullanicilarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/puanlar': {
@@ -258,9 +298,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   GolKralligiRoute: GolKralligiRoute,
+  HesapRoute: HesapRoute,
   MedyaRoute: MedyaRoute,
   PuanlarRoute: PuanlarRoute,
   AdminGolKralligiRoute: AdminGolKralligiRoute,
+  AdminKullanicilarRoute: AdminKullanicilarRoute,
   AdminPuanlarRoute: AdminPuanlarRoute,
   DraftMatchIdRoute: DraftMatchIdRoute,
   MacMatchIdRoute: MacMatchIdRoute,
